@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v2.7</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
+    <title>Battle Chess 3D v2.8</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -574,7 +574,7 @@
         replay:"▶ Phát Lại", resign:"Xin thua", draw:"Xin hòa", live:"Về ván đấu",
         menu:"Thực đơn", viewSound:"Hiển thị & âm thanh",
         aiPlay:"🤖 AI chơi thay", aiPlayOn:"🤖 AI đang chơi thay ✓", aiPlayFor:"AI chơi thay",
-        stripCredits:"Battle Chess 3D v2.7 © Phú Trần Diên",
+        stripCredits:"Battle Chess 3D v2.8 © Phú Trần Diên",
         announce:"Thông báo", announceIdle:"Chưa có nước đi hay.", scoreLbl:"Điểm", captured:"Quân đã ăn", goodMove:"Nước đi hay!", greatMove:"Nước đi xuất sắc!",
         white:"Trắng", black:"Đen", turnOf:"Lượt của", thinking:"AI đang nghĩ…",
         check:"CHIẾU TƯỚNG!", checkmate:"CHIẾU BÍ!", castle:"NHẬP THÀNH!", stalemate:"Hết nước đi — Hòa!",
@@ -628,7 +628,7 @@
         replay:"▶ Replay", resign:"Resign", draw:"Offer draw", live:"Back to game",
         menu:"Menu", viewSound:"View & sound",
         aiPlay:"🤖 AI plays for me", aiPlayOn:"🤖 AI is playing ✓", aiPlayFor:"AI playing",
-        stripCredits:"Battle Chess 3D v2.7 © Tran Dien Phu",
+        stripCredits:"Battle Chess 3D v2.8 © Tran Dien Phu",
         announce:"Announcements", announceIdle:"No great move yet.", scoreLbl:"Score", captured:"Captured pieces", goodMove:"Good move!", greatMove:"Excellent move!",
         white:"White", black:"Black", turnOf:"Turn", thinking:"AI is thinking…",
         check:"CHECK!", checkmate:"CHECKMATE!", castle:"CASTLING!", stalemate:"Stalemate — Draw!",
@@ -2531,7 +2531,11 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
           camera.position.lerpVectors(camAnim.from, camAnim.to, e);
         }
         if (camAnim.fromT && camAnim.toT && controls) controls.target.lerpVectors(camAnim.fromT, camAnim.toT, e);
-        if (ck >= 1) camAnim = null;
+        if (ck >= 1){ /* dot73: land exactly on the standard angle */
+          if (!camAnim.orbit && camAnim.to) camera.position.copy(camAnim.to);
+          if (camAnim.toT && controls) controls.target.copy(camAnim.toT);
+          camAnim = null;
+        }
       }
     }
     function lathe(pts, mat, seg){
@@ -3755,8 +3759,24 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       hl.dotMat = new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide }); /* dot72 */
       hl.capDotMat = new THREE.MeshBasicMaterial({ color: 0xff5040, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide }); /* dot72 */
       hl.selRing = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.55, 28),
-        new THREE.MeshBasicMaterial({ color: 0x2fd35a, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide }) /* dot71: full ring visible past rank-1 pieces */);
+        new THREE.MeshBasicMaterial({ color: 0x2fd35a, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }) /* dot73: depth-tested, no longer draws over rank-1 bodies in front of a selected pawn */);
       hl.selRing.rotation.x = -Math.PI / 2; hl.selRing.visible = false; hl.selRing.renderOrder = 10; scene.add(hl.selRing);
+      /* dot73: bright square frame outlines (selected + destinations).
+         A flat dot one square ahead projects onto the pawn head in front
+         and read as a yellow hat (e3/f3/a3/c3); a square-shaped frame on
+         the board plane reads as that exact square instead. */
+      hl.frames = [];
+      for (var fd = 0; fd < 32; fd++){
+        var fmat = new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false });
+        var fgrp = new THREE.Group();
+        [[1.0, 0.09, 0, 0.455], [1.0, 0.09, 0, -0.455], [0.09, 1.0, 0.455, 0], [0.09, 1.0, -0.455, 0]].forEach(function(st){
+          var strip = new THREE.Mesh(new THREE.BoxGeometry(st[0], 0.02, st[1]), fmat);
+          strip.position.set(st[2], 0, st[3]); strip.raycast = function(){};
+          fgrp.add(strip);
+        });
+        fgrp.visible = false; fgrp.renderOrder = 11; scene.add(fgrp);
+        hl.frames.push({ grp: fgrp, mat: fmat });
+      }
       /* dot72: NO marker cone/pin above the head (read as a hat on the
          pawn, tapping it played the wrong move). Selection is only the
          bright ring around the base on the piece's own square. */
@@ -3851,6 +3871,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       hl.list.forEach(function(m){ m.material.opacity = 0; });
       hl.dots.forEach(function(d){ d.visible = false; });
       if (hl.rings) hl.rings.forEach(function(r){ r.visible = false; });
+      if (hl.frames) hl.frames.forEach(function(f){ f.grp.visible = false; }); /* dot73 */
       if (hl.selRing) hl.selRing.visible = false;
     }
     function refreshHighlights(){
@@ -3861,9 +3882,13 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       if (G.checkSq >= 0) setHL(G.checkSq, 0xff3b30, 0.55);
       if (G.hintMove){ setHL(G.hintMove.from, 0x37d67a, 0.55); setHL(G.hintMove.to, 0x37d67a, 0.6); }
       if (G.selected >= 0){
-        setHL(G.selected, 0xffb020, 0.55);
+        setHL(G.selected, 0xffb020, 0.75); /* dot73: brighter selected square */
         if (hl.selRing){ var sp = sqToXZ(G.selected); hl.selRing.position.set(sp.x, 0.04, sp.z); hl.selRing.visible = true; } /* dot72: ring around base, own square */
-        var di = 0, ri = 0;
+        var di = 0, ri = 0, fi = 0;
+        if (hl.frames && hl.frames.length){ /* dot73: green frame on the selected square itself */
+          var sf = hl.frames[fi++ % hl.frames.length], spp = sqToXZ(G.selected);
+          sf.mat.color.setHex(0x2fd35a); sf.grp.position.set(spp.x, 0.035, spp.z); sf.grp.visible = true;
+        }
         G.selectedMoves.forEach(function(m){
           var p = sqToXZ(m.to);
           var isCap = !!(G.state.b[m.to] || m.epCap);
@@ -3871,9 +3896,17 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
              m.to on the board (gold quiet / red capture, incl. en-passant
              target square); captures also keep the red foot ring around
              the victim, en passant rings the captured pawn square */
-          setHL(m.to, isCap ? 0xff5040 : 0xffc94d, 0.58); /* dot72: whole destination square bright (yellow quiet / red capture, en passant tints d6) */
+          setHL(m.to, isCap ? 0xff5040 : 0xffc94d, 0.82); /* dot73: destination tint much brighter (was faint at 0.58) */
+          if (hl.frames && hl.frames.length){ /* dot73: square frame on the destination */
+            var df = hl.frames[fi++ % hl.frames.length];
+            df.mat.color.setHex(isCap ? 0xff5040 : 0xffc94d);
+            df.grp.position.set(p.x, 0.035, p.z); df.grp.visible = true;
+          }
           var d = hl.dots[di++ % hl.dots.length];
           d.material = isCap ? hl.capDotMat : hl.dotMat;
+          /* dot73: quiet dot smaller (less hat/plate on the pawn in front),
+             capture + en passant dot bigger so d6 reads clearly */
+          d.scale.setScalar(isCap ? 1.5 : 0.85);
           d.position.set(p.x, 0.03, p.z); d.visible = true;
           if (isCap){
             var rp = m.epCap ? sqToXZ((m.from & 56) + (m.to & 7)) : p;
@@ -4021,7 +4054,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       pieceGroups = {};
       syncPiecesFromState(G.state, true);
       viewSide = G.mode === "pvai" || G.mode === "tour" ? G.humanSide : "w";
-      if (camera) camera.position.set(0, 9.2, viewSide === "w" ? 9.4 : -9.4);
+      snapCameraHome(); /* dot73: new/resumed game never inherits a stuck fight zoom */
       el("modeSel").value = G.mode; el("sideSel").value = G.humanSide;
       el("diffSel").value = String(G.difficulty); el("depthSel").value = String(G.depthSel);
       el("levelSel").value = String(G.level);
@@ -4173,7 +4206,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       cancelPendingBigAlert();
       clearTimeout(showBigAlert._t);
       var a = el("bigAlert");
-      if (a) a.classList.remove("show");
+      if (a){ a.classList.remove("show"); a.classList.remove("gold"); a.innerHTML = ""; } /* dot73: text gone too, no lingering CHECK */
     }
     /* Thông báo lớn hoãn lại (chiếu sau nhập thành): chỉ hiện khi ván chưa đi
        nước mới kể từ lúc hẹn, và đứng yên khi game tạm dừng. */
@@ -4184,7 +4217,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       showBigAlert._pending = setTimeout(function tick(){
         if (G && G.paused){ showBigAlert._pending = setTimeout(tick, 120); return; }
         showBigAlert._pending = null;
-        if (G && G.history && G.history.length === moveNo && alertGame === gid && !G.over) showBigAlert(txt, ms, gold);
+        /* dot73: a delayed CHECK only shows if the side to move is still in check */
+        if (G && G.history && G.history.length === moveNo && alertGame === gid && !G.over &&
+            (txt !== T("check") || inCheck(G.state, G.state.turn))) showBigAlert(txt, ms, gold);
       }, delay);
     }
     /* ------- battle animations: every attacker x victim pair fights differently -------
@@ -5301,6 +5336,19 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
          square behind and read Illegal; the d6 dot centre overlaps the d5
          pawn body on screen). Half-square snap radius in NDC. */
       if (G && G.selected >= 0 && G.selectedMoves.length){
+        /* dot73: tap ANYWHERE in the tinted destination square plays that
+           move. The tint edge (c3 behind the c2 pawn, d6 en passant) used
+           to resolve to the pawn proxy in front and say Illegal; only the
+           dot on the pawn hat worked. The board-plane point under the tap
+           decides: inside a destination square = that destination. */
+        var planePt = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), planePt)){
+          for (var di3 = 0; di3 < G.selectedMoves.length; di3++){
+            var pp3 = sqToXZ(G.selectedMoves[di3].to);
+            if (Math.abs(planePt.x - pp3.x) <= 0.52 && Math.abs(planePt.z - pp3.z) <= 0.52)
+              return G.selectedMoves[di3].to;
+          }
+        }
         var bestDest = -1, bestDestD = 0.0081; /* dot72: 0.09 NDC, tap on tint/dot plays that move */
         for (var di2 = 0; di2 < G.selectedMoves.length; di2++){
           var dp = sqToXZ(G.selectedMoves[di2].to);
@@ -5329,15 +5377,23 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
        a sideways-rotated camera could leave the game nearly unplayable
        until a new game). Same default as startNewGame: high behind the
        side to move, looking at the board centre. */
+    /* dot73: snap camera + target to the standard angle at once and drop
+       any fight zoom / camera animation, so a zoomed capture view can
+       never stick through Reset view, New game or reload. */
+    function snapCameraHome(){
+      if (!camera || !controls) return;
+      camAnim = null; savedView = null;
+      camera.position.set(0, 9.2, viewSide === "w" ? 9.4 : -9.4);
+      controls.target.set(0, 0.2, 0);
+      controls.enabled = true;
+      controls.update();
+      window.__needRender = true;
+    }
     function resetCamera(){
       if (!camera || !controls) return;
       /* dot67: Góc chuẩn returns to the player's side, even after Flip */
       viewSide = (G && (G.mode === "pvai" || G.mode === "tour")) ? G.humanSide : "w";
-      var z = viewSide === "w" ? 9.4 : -9.4;
-      camAnim = { from: camera.position.clone(), to: new THREE.Vector3(0, 9.2, z),
-                  fromT: controls.target.clone(), toT: new THREE.Vector3(0, 0.2, 0),
-                  t: 0, dur: 0.7 };
-      if (controls) controls.enabled = true;
+      snapCameraHome(); /* dot73: immediate, not an animation that can freeze */
     }
     /* đợt 46 — drag-to-move (vợ bé 30/11: dragging a piece rotated the
        camera instead). A gesture that STARTS on one of your own pieces
@@ -5683,6 +5739,13 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     }
     function updateUI(){
       if (!G) return;
+      /* dot73: CHECK state always from the real position, so blocking the
+         check clears the CHECK text at once (status, turn chip, alert) */
+      if (!G.over && G.state) G.checkSq = inCheck(G.state, G.state.turn) ? kingSq(G.state.b, G.state.turn) : -1;
+      if (G.checkSq < 0){
+        var _ba = el("bigAlert");
+        if (_ba && (_ba.textContent === "CHECK!" || _ba.textContent === "CHIẾU TƯỚNG!")) clearBigAlert();
+      }
       refreshHighlights();
       var turnName = G.state.turn === "w" ? T("white") : T("black");
       el("turnDot").className = "dot " + G.state.turn;
@@ -5967,6 +6030,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     /* ---------- đợt 55 — Hàng 1: thông báo nước đi hay / xuất sắc + điểm ---------- */
     function scoreText(){
       if (!G || !G.state || !G.history.length) return "0.0";
+      if (G.mode === "pvp") return "0.0"; /* dot73: PvP score stays 0.0 all game */
       var ev = evaluate(G.state); /* centipawns, + = White better */
       var v = (Math.abs(ev) / 100).toFixed(1);
       if (ev > 0) return T("white") + " +" + v;
@@ -6084,7 +6148,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
        preceding zoomFight still falls back to the default view. */
     function zoomFight(to){
       if (!camera || !controls) return;
-      savedView = { pos: camera.position.clone(), tgt: controls.target.clone() };
+      /* dot73: never overwrite the first saved view with an already
+         zoomed fight view (that made zoomBack return to the zoom) */
+      if (!savedView) savedView = { pos: camera.position.clone(), tgt: controls.target.clone() };
       var p = sqToXZ(to);
       var side = viewSide === "w" ? 1 : -1;
       /* close-up cutscene: the camera comes right up to the fight so the two
@@ -6099,8 +6165,10 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     }
     function zoomBack(){
       if (!camera || !controls) return;
-      var to = savedView ? savedView.pos : new THREE.Vector3(0, 9.2, viewSide === "w" ? 9.4 : -9.4);
-      var toT = savedView ? savedView.tgt : new THREE.Vector3(0, 0.2, 0);
+      /* dot73: after a capture animation the camera always returns to the
+         standard angle (not a saved view that may itself be zoomed) */
+      var to = new THREE.Vector3(0, 9.2, viewSide === "w" ? 9.4 : -9.4);
+      var toT = new THREE.Vector3(0, 0.2, 0);
       camAnim = { t: 0, dur: 0.7,
         from: camera.position.clone(),
         to: to,
@@ -6150,7 +6218,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       pieceGroups = {};
       syncPiecesFromState(G.state, true);
       viewSide = G.mode === "pvai" || G.mode === "tour" ? G.humanSide : "w";
-      if (camera) camera.position.set(0, 9.2, viewSide === "w" ? 9.4 : -9.4);
+      snapCameraHome(); /* dot73: new/resumed game never inherits a stuck fight zoom */
       sfx("start");
       refreshHighlights(); updateUI();
       if (el("scoreVal")) el("scoreVal").textContent = "0.0"; /* dot69: new game score 0.0 */
