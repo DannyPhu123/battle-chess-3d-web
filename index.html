@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v3.0</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
+    <title>Battle Chess 3D v3.1</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -574,7 +574,7 @@
         replay:"▶ Phát Lại", resign:"Xin thua", draw:"Xin hòa", live:"Về ván đấu",
         menu:"Thực đơn", viewSound:"Hiển thị & âm thanh",
         aiPlay:"🤖 AI chơi thay", aiPlayOn:"🤖 AI đang chơi thay ✓", aiPlayFor:"AI chơi thay",
-        stripCredits:"Battle Chess 3D v3.0 © Phú Trần Diên",
+        stripCredits:"Battle Chess 3D v3.1 © Phú Trần Diên",
         announce:"Thông báo", announceIdle:"Chưa có nước đi hay.", scoreLbl:"Điểm", captured:"Quân đã ăn", goodMove:"Nước đi hay!", greatMove:"Nước đi xuất sắc!",
         white:"Trắng", black:"Đen", turnOf:"Lượt của", thinking:"AI đang nghĩ…",
         check:"CHIẾU TƯỚNG!", checkmate:"CHIẾU BÍ!", castle:"NHẬP THÀNH!", stalemate:"Hết nước đi — Hòa!",
@@ -628,7 +628,7 @@
         replay:"▶ Replay", resign:"Resign", draw:"Offer draw", live:"Back to game",
         menu:"Menu", viewSound:"View & sound",
         aiPlay:"🤖 AI plays for me", aiPlayOn:"🤖 AI is playing ✓", aiPlayFor:"AI playing",
-        stripCredits:"Battle Chess 3D v3.0 © Tran Dien Phu",
+        stripCredits:"Battle Chess 3D v3.1 © Tran Dien Phu",
         announce:"Announcements", announceIdle:"No great move yet.", scoreLbl:"Score", captured:"Captured pieces", goodMove:"Good move!", greatMove:"Excellent move!",
         white:"White", black:"Black", turnOf:"Turn", thinking:"AI is thinking…",
         check:"CHECK!", checkmate:"CHECKMATE!", castle:"CASTLING!", stalemate:"Stalemate — Draw!",
@@ -3628,7 +3628,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       /* dot71: proxy sized to the piece (was 0.95 wide x 2.0 tall for all):
          tapping pawn b2 hat hit knight/pawn proxies in front and b2 never
          selected. Pawn proxy now pawn-height and narrower. */
-      var hitH = { p: 1.15, n: 1.35, b: 1.5, r: 1.3, q: 1.65, k: 1.7 }[type] || 1.3;
+      var hitH = { p: 1.7, n: 1.35, b: 1.5, r: 1.3, q: 1.65, k: 1.7 }[type] || 1.3; /* dot76: pawn plume top */
       var hitW = type === "p" ? 0.66 : 0.74;
       hitP.scale.set(hitW / 0.95, hitH / 2.0, hitW / 0.95);
       hitP.position.y = hitH / 2; hitP.visible = false;
@@ -5368,7 +5368,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         /* dot69: nearest piece AXIS segment on screen (base to top, height
            by type) — pawn body tap picks the pawn, queen crown tap picks
            the queen, not the pawn behind her */
-        var heights = { p: 1.1, n: 1.3, b: 1.45, r: 1.25, q: 1.6, k: 1.65 };
+        var heights = { p: 1.65, n: 1.3, b: 1.45, r: 1.25, q: 1.6, k: 1.65 }; /* dot76 */
         var bestD = 1e9;
         for (var pi = 0; pi < proxyHits.length; pi++){
           var pp = sqToXZ(proxyHits[pi].sq);
