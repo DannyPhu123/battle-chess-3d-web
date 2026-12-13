@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v2.0</title><!-- dot62: Mong Lan v1.9 real-test fixes, keep #22 AI plays for me -->
+    <title>Battle Chess 3D v2.1</title><!-- dot63: bigger board (Dien iPhone portrait), keep #22 AI plays for me -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -351,10 +351,23 @@
       #capVideoWrap{width:min(38%,340px);height:auto;aspect-ratio:16/9;background:transparent;overflow:hidden}
       #capVideo{object-fit:cover;background:transparent}
       #capVideoHint{display:none}
+      /* dot63: Dien 13/12 "board too small, hard to play" (iPhone portrait:
+         board mid-screen, big black bands above/below in the canvas, button
+         panel below took nearly half the screen). Landscape panel 380->300px
+         so width-limited screens give the board more room. Portrait: stage
+         is full-width but only 0.82x as tall (fitBoard) with FOV compensated
+         in resize(), so the board fills the canvas with no black bands; the
+         button bar below is compact (4 per row, small) and the captured
+         strip is slim, so board+buttons fit one phone screen. */
+      body.land #panel{flex:0 1 300px;max-width:300px}
+      @media(min-width:901px){body.land #stage{width:min(100vh,calc(100vw - 300px))}}
+      body:not(.land) #bottomBar{gap:6px;width:100vw;margin:6px auto 0;padding:0 6px}
+      body:not(.land) #bottomBar button{flex:1 1 22%;padding:6px 4px;font-size:12px;min-height:2rem}
+      body:not(.land) #boardStrip{margin-top:4px;padding:3px 8px}
     </style>
   </head>
   <body>
-    <div id="loadingOverlay"><div class="spin"></div><div>Battle Chess 3D v2.0 — Loading… / Đang tải…</div></div>
+    <div id="loadingOverlay"><div class="spin"></div><div>Battle Chess 3D v2.1 — Loading… / Đang tải…</div></div>
     <div id="app">
       <div id="menuBackdrop"></div>
 
@@ -613,7 +626,7 @@
         illegalThreeCheck:"Không được chiếu liên tiếp 3 lần bằng cùng một quân!",
         glError:"Không tạo được đồ họa 3D (WebGL) trên máy này — hãy đóng bớt tab/ứng dụng khác rồi tải lại trang. Các nút thiết lập vẫn dùng được.",
         glLost:"Đồ họa 3D vừa bị mất (điện thoại thiếu bộ nhớ đồ họa). Chạm vào đây để tải lại trang.",
-        creditsHTML:"<b>Battle Chess 3D v2.0</b><br><b>Thông tin trò chơi</b><br>Người phát triển: <b>Phú Trần Diên</b><br>Code: <b>Phú Trần Diên</b>, Muse, Gemini, Chat GPT<br>Đồ họa: Muse &nbsp;•&nbsp; Âm thanh: Muse &nbsp;•&nbsp; Hiệu ứng: Muse",
+        creditsHTML:"<b>Battle Chess 3D v2.1</b><br><b>Thông tin trò chơi</b><br>Người phát triển: <b>Phú Trần Diên</b><br>Code: <b>Phú Trần Diên</b>, Muse, Gemini, Chat GPT<br>Đồ họa: Muse &nbsp;•&nbsp; Âm thanh: Muse &nbsp;•&nbsp; Hiệu ứng: Muse",
         scrollThanks:"Cảm ơn bạn đã chơi Battle Chess 3D!",
         scrollLines:["Battle Chess 3D","Cờ vua chiến đấu 3D","Người phát triển: Phú Trần Diên","Code: Phú Trần Diên • Muse • Gemini • Chat GPT","Đồ họa: Muse","Âm thanh: Muse","Hiệu ứng: Muse","","Cảm ơn bạn đã chơi!","Chúc bạn nhiều ván cờ hay!"],
         guideHTML:"<b>Cách chơi:</b> chạm / nhấp vào một quân của bạn để chọn, các ô đến hợp lệ sẽ sáng lên, chạm ô đích để đi. Kéo chuột để xoay góc nhìn, lăn chuột để phóng to.<br><br><b>Luật chuẩn:</b> nhập thành, bắt tốt qua đường, phong cấp khi tốt tới hàng cuối. Hết nước đi mà không bị chiếu là hòa; hết quân không chiếu bí được là hòa; 50 nước không ăn quân / không đi tốt là hòa.<br><br><b>Lặp lại thế cờ 3 lần là hòa:</b> nếu cùng một thế cờ (cùng vị trí quân, cùng bên đi, cùng quyền nhập thành và cùng ô bắt tốt qua đường) xuất hiện lần thứ 3 thì ván hòa — luật cờ chuẩn. AI được chỉnh để đánh thật chứ không đi lặp cho hòa, chỉ chịu hòa lặp khi đang thua rõ.<br><br><b>Hoạt ảnh ăn quân:</b> khi một quân bị ăn, đoạn video trận đánh riêng của cặp quân đó chiếu đầy màn hình chính — chạm vào video để bỏ qua; cặp nào chưa có video thì dùng trận đánh 3D zoom sát, quân thua vẫn ngã xuống. Máy yếu thấy nặng thì bấm nút ⚔️ Hoạt ảnh ăn quân trên thanh công cụ để tắt — tắt thì quân bị ăn biến mất ngay, không video, không đánh, nhưng vẫn có tiếng ăn quân. Phong cấp cũng có video biến hình riêng.<br><br><b>Gợi ý:</b> gợi ý nước đi hay — ô đi và ô đến sáng màu xanh.<br><b>Hồi 1 nước:</b> lùi lại nước vừa đi. <b>Phát Lại:</b> xem lại toàn bộ ván cờ.<br><b>Xin thua / Xin hòa:</b> ở chế độ 2 người chơi, đối phương phải đồng ý mới có hiệu lực.<br><br><b>Giá trị quân:</b><table><tr><td>Tốt (Pawn)</td><td>1 điểm</td></tr><tr><td>Mã (Knight)</td><td>3 điểm</td></tr><tr><td>Tượng (Bishop)</td><td>3 điểm</td></tr><tr><td>Xe (Rook)</td><td>5 điểm</td></tr><tr><td>Hậu (Queen)</td><td>9 điểm</td></tr><tr><td>Vua (King)</td><td>Vô giá — mất Vua là thua</td></tr></table><b>Thi đấu:</b> 10 màn, độ khó tăng dần, mỗi màn có thưởng tiền mặt, màn 10 thưởng 10.000.000 đô la và cúp vàng. Tiến trình được lưu tự động.<br><br><b>Quân cờ là người thật như game gốc:</b> mọi quân đều có hai chân, hai tay và khuôn mặt như nhân vật phim hoạt hình 3D; khi di chuyển, quân đi bộ bằng hai chân thật sự, còn ngựa của Mã thì phi nước kiệu. Các quân Vua, Hậu, Tượng được làm theo đúng ảnh mẫu hoàng gia: <b>Vua Trắng</b> râu tóc bạc trắng, áo choàng vàng nhạt chấm đen, vương miện vàng nạm đá xanh, cầm quyền trượng vàng có quả cầu xanh; <b>Vua Đen</b> da ngăm, râu bạc, áo lễ đen viền vàng đính đá xanh, khoác áo choàng nhung tím đen viền vàng lót lông trắng, cùng vương miện và quyền trượng vàng đá xanh. Khi ăn quân, vua dùng cả hai tay giơ quyền trượng cắm mạnh xuống đất, gọi phép thuật làm mặt đất rung chuyển, hất ngã quân địch. <b>Hậu Trắng</b> mặc váy trắng viền vàng, áo choàng vàng nhạt, vương miện vàng đá xanh, cầm quyền trượng vàng; <b>Hậu Đen</b> da ngăm, mặc váy đen viền vàng đính đá xanh, áo choàng nhung tím đen lót lông trắng, cùng vương miện và quyền trượng vàng đá xanh. Khi ăn quân, Hậu như phù thủy giơ quyền trượng triệu hồi quỷ dữ từ vòng lửa trồi lên đánh đối thủ, và vương miện của nàng văng ra khi nàng ngã xuống. <b>Tượng Đen</b> là giám mục da ngăm râu bạc, áo lễ đen viền vàng đính đá xanh, mũ mitre kem vàng đính đá xanh, áo choàng nhung tím đen viền vàng lót lông trắng, đeo thánh giá vàng lớn đính đá xanh, cầm gậy mục tử vàng — khi ăn quân thì giơ gậy bắn quả cầu pháp thuật phát sáng; <b>Tượng Trắng</b> là giám mục râu bạc, mũ mitre trắng vàng đính đá xanh, áo lễ trắng viền vàng thêu vàng đính đá xanh, áo choàng vàng nhạt chấm đen viền vàng, đeo thánh giá vàng lớn đính đá xanh trước ngực, cầm gậy mục tử bằng vàng có đá xanh ở đầu cong — khi ăn quân cũng giơ gậy bắn quả cầu pháp thuật phát sáng. <b>Xe Trắng</b> là vị tướng trẻ tóc nâu mặc giáp bạc chạm vàng đính đá xanh, ngực có hình sư tử vàng đội vương miện, khoác áo choàng vàng nhạt viền vàng, hai tay vác trên vai khẩu pháo lớn trang trí bạc-vàng có hình sư tử vàng, đứng trên tháp pháo đài đá sáng có khiên sư tử vàng; <b>Xe Đen</b> là vị tướng trẻ da ngăm mặc giáp đen bóng chạm vàng, ngực, vai và đầu gối đều có hoa huệ vàng, đính đá xanh và đá tím, khoác áo choàng tím đen viền vàng, vác khẩu pháo lớn đen-vàng có hoa huệ vàng và đá xanh/tím, đứng trên tháp pháo đài đá tối có cờ xanh hoa huệ vàng. Khi di chuyển, Xe đi bộ bằng hai chân; khi ăn quân thì giơ nòng pháo lên bắn một phát nổ tung kèm tiếng nổ, hất bay đối thủ. Khi Vua nhập thành (gần hay xa, của bạn hay của máy), sẽ có tiếng cổng thành riêng và chữ lớn NHẬP THÀNH! hiện giữa màn hình. <b>Mã Trắng</b> là hiệp sĩ trẻ tóc nâu mặc giáp bạc chạm vàng, ngực có hình sư tử vàng, tay cầm chùy vàng nạm đá, cưỡi ngựa trắng bờm dài đang chồm lên, ngựa mặc yên giáp bạc viền vàng có hình sư tử vàng bên dưới vương miện vàng; <b>Mã Đen</b> là hiệp sĩ da ngăm mặc giáp đen chạm vàng, ngực có hoa huệ vàng, tay cầm chùy đen-vàng nạm đá xanh và đá tím, cưỡi ngựa đen bờm đen đang chồm lên, ngựa mặc yên giáp đen viền vàng có hoa huệ vàng và đá xanh/tím. Khi di chuyển ngựa phi nước kiệu như ngựa thật, có tiếng hí, kỵ sĩ nhảy theo ngựa; khi ăn quân thì phi tới vung chùy giáng xuống. <b>Tốt Trắng</b> là lính bộ binh mặc giáp bạc chạm vàng đính đá xanh, mũ sắt có chùm lông trắng cao, tay phải cầm kiếm dài, tay trái mang khiên lớn có hình sư tử vàng; <b>Tốt Đen</b> là lính bộ binh da ngăm mặc giáp đen bóng chạm vàng đính đá xanh và đá tím, mũ sắt có chùm lông xanh dương cao, tay phải cầm kiếm dài, tay trái mang khiên đen lớn viền vàng có hình hoa huệ vàng bên dưới vương miện vàng. Mỗi cặp ăn quân là một trận đánh khác nhau: tốt ăn tốt thì đấu gươm khiên hai hiệp, tốt ăn xe phải chém ba nhát vị tướng mới ngã… Và mỗi loại quân khi chết có một tiếng riêng: tốt kêu thét rồi ngã, ngựa hí dài thảm thiết, tượng rung chuông trầm, tướng xe gầm lên với tiếng pháo đổ loảng xoảng, hậu thét dài, vua gầm trầm với tiếng vương miện rơi leng keng. Khi chiếu bí, vua thua sẽ loạng choạng, văng vương miện rồi ngã xuống đất y như thật. xuống đất y như thật.riêng cho từng cặp quân.<br><br><b>Kéo quân / góc nhìn:</b> chạm giữ một quân của bạn rồi kéo tới ô đích để đi — kéo trên ô trống thì xoay góc nhìn như cũ. Bấm nút 🎥 Góc chuẩn hoặc chạm đúp vào một ô trống để đưa camera về góc chuẩn, không bao giờ kẹt góc xoay ngang nữa.<br><br><b>Gợi ý:</b> nút 💡 Gợi Ý chỉ gợi ý nước đi hợp lệ của lượt bạn, tính lại từ thế cờ hiện tại mỗi lần bấm.<br><br><b>Video bắt quân:</b> mỗi cảnh phát tối đa 8 giây rồi tự thoát, chạm để thoát sớm; ăn quân liên tiếp thì cảnh sau bỏ qua để bàn cờ không bị khóa lâu."
@@ -667,7 +680,7 @@
         illegalThreeCheck:"The same piece may not give check 3 times in a row!",
         glError:"3D graphics (WebGL) could not start on this device — close other tabs/apps and reload the page. The setup controls still work.",
         glLost:"The 3D view was lost (the phone ran out of graphics memory). Tap here to reload the page.",
-        creditsHTML:"<b>Battle Chess 3D v2.0</b><br><b>Game information</b><br>Developer: <b>Tran Dien Phu</b><br>Code: <b>Tran Dien Phu</b>, Muse, Gemini, Chat GPT<br>Graphics: Muse &nbsp;•&nbsp; Sound: Muse &nbsp;•&nbsp; Effects: Muse",
+        creditsHTML:"<b>Battle Chess 3D v2.1</b><br><b>Game information</b><br>Developer: <b>Tran Dien Phu</b><br>Code: <b>Tran Dien Phu</b>, Muse, Gemini, Chat GPT<br>Graphics: Muse &nbsp;•&nbsp; Sound: Muse &nbsp;•&nbsp; Effects: Muse",
         scrollThanks:"Thank you for playing Battle Chess 3D!",
         scrollLines:["Battle Chess 3D","3D Battle Chess","Developer: Tran Dien Phu","Code: Tran Dien Phu • Muse • Gemini • Chat GPT","Graphics: Muse","Sound: Muse","Effects: Muse","","Thank you for playing!","May all your games be great ones!"],
         guideHTML:"<b>How to play:</b> tap / click one of your pieces to select it; legal target squares light up; tap the target square to move. Drag to orbit the camera, scroll to zoom.<br><br><b>Standard rules:</b> castling, en passant, promotion on the last rank. Stalemate is a draw; too little material to checkmate is a draw; the 50-move rule is a draw; threefold repetition is a draw.<br><br><b>Threefold repetition:</b> if the same position (same pieces, same side to move, same castling rights and same en passant square) appears for the third time, the game is a draw — the standard chess rule. The AI is tuned to fight rather than shuffle: it avoids repeating a position when it has a real move to play, and only takes the repetition draw when it is clearly losing.<br><br><b>Capture animation:</b> when a piece is captured, that pair's own fight video plays full-frame on the main game screen — tap the video to skip it; a pair with no video yet uses the close-up 3D fight instead, and the loser still falls. If it runs heavy on a weak device, tap the ⚔️ Capture animation button in the top bar to turn it off — off means the captured piece vanishes at once, no video and no fight, but the capture sounds still play. Pawn promotion has its own transformation video too.<br><br><b>Hint:</b> suggests a strong move — from/to squares glow green.<br><b>Undo:</b> take back the last move. <b>Replay:</b> step through the whole game.<br><b>Resign / Draw:</b> resigning loses at once; a draw offer in 2-player mode needs the opponent to agree.<br><br><b>Piece values:</b><table><tr><td>Pawn</td><td>1 point</td></tr><tr><td>Knight</td><td>3 points</td></tr><tr><td>Bishop</td><td>3 points</td></tr><tr><td>Rook</td><td>5 points</td></tr><tr><td>Queen</td><td>9 points</td></tr><tr><td>King</td><td>Priceless — lose the King, lose the game</td></tr></table><b>Tournament:</b> 10 levels of rising difficulty, cash prizes every level, level 10 pays $10,000,000 plus the gold cup. Progress saves automatically.<br><br><b>The pieces are real people, like the original game:</b> every piece has two legs, two arms and a face like a 3D animated-film character; when they move they really walk on two legs, and the Knight's horse gallops. The Kings, Queens and the black Bishop follow the royal reference portraits: the <b>White King</b> has white hair and beard, a white cape with black ermine spots, a jeweled gold crown and a drawn sword — a silver blade like Excalibur with a blue gem in the pommel — and a golden lion emblem on his chest and another on the back of his cape, so he reads from behind; the <b>Black King</b> is dark-skinned with a white beard, wearing a black robe with gold trim and blue gems and a black cape with gold trim and white fur, with the same jeweled crown and a shiny black-metal French sword, and a golden fleur-de-lis emblem on his chest and another on the back of his cape. To capture, the king grips the sword with both hands and slams it into the ground, calling down magic that shakes the earth and hurls the enemy down. The <b>White Queen</b> wears an ivory gown with gold embroidery, a white cape with a small gold crown on its back, a jeweled gold crown and a gold sceptre; the <b>Black Queen</b> is dark-skinned, in a black gown with gold trim and blue gems and a black cape lined with white fur and a small gold crown on its back, and the same jeweled crown and sceptre. She captures like a witch: she raises her sceptre and summons a demon up through a ring of fire to maul her victim, and her crown flies off when she falls. The <b>Black Bishop</b> is a dark-skinned, white-bearded bishop with a black robe with gold trim and blue gems, a cream-and-gold mitre set with a blue gem, a black velvet cope with gold trim and white fur, a great gold cross with blue gems, a gold cross on the back of his cope, and a golden crozier that shoots a glowing magic orb to capture; the <b>White Bishop</b> is a silver-bearded bishop with a white-and-gold mitre set with blue gems, a white alb with gold trim and gold embroidery set with blue gems, a white cape with black ermine spots and gold trim, a great gold cross with blue gems on his chest, a gold cross on the back of his cope, and a golden crozier with a blue gem in its curl that shoots a glowing magic orb to capture. The <b>White Rook</b> is a young brown-haired general in silver armour chased with gold and set with blue gems, a crowned golden lion on his breast, a white cape with gold trim, and a great silver-and-gold cannon bearing a golden lion carried across his shoulders, standing on a pale castle turret with a lion shield; the <b>Black Rook</b> is a dark-skinned young general in glossy black armour chased with gold, golden fleurs-de-lis on his breast, shoulders and knees, set with blue and purple gems, a black cape with gold trim, and a great black-and-gold cannon bearing a golden fleur-de-lis and blue/purple gems, standing on a dark castle turret with blue fleur-de-lis banners. A rook never walks: to move, he fires his cannon at the destination square and appears there in the smoke; to capture he raises the cannon barrel and fires one huge exploding shot that blasts the victim away. When a king castles (kingside or queenside, yours or the AI's), a castle-gate sound plays and big CASTLING! text flashes centre-stage. The <b>White Knight</b> is a young brown-haired paladin in silver armour chased with gold, a golden lion on his breast and a jeweled golden mace in his raised hand, riding a rearing white horse with a long white mane and silver barding trimmed with gold bearing a golden lion beneath a gold crown; the <b>Black Knight</b> is a dark-skinned youth in black armour chased with gold, a golden fleur-de-lis on his breast and a black-and-gold mace set with blue and purple gems, riding a rearing black horse with a black mane and black barding trimmed with gold bearing a golden fleur-de-lis and blue/purple gems. The horse truly gallops as it moves, with a neigh, the rider bouncing with it, and charges in swinging the mace down to capture. The <b>White Pawn</b> is a foot-soldier in silver armour worked with gold and blue gems, a helmet with a tall white plume, a long sword in his right hand and a great shield bearing a golden lion on his left arm; the <b>Black Pawn</b> is a dark-skinned foot-soldier in glossy black armour chased with gold and set with blue and purple gems, a helmet with a tall blue plume, a long sword in his right hand and a great black shield with a gold rim bearing a golden fleur-de-lis beneath a gold crown on his left arm. Every capture is a different fight for each attacker × victim pair: pawn vs pawn is a two-exchange sword-and-shield duel, a pawn needs three chops to bring the cannon general down… And every piece type dies with its own sound: the pawn cries out, the horse gives a long dying whinny, the bishop tolls a deep bell, the general roars as his cannon clatters down, the queen screams, and the king groans as his crown rings on the ground. At checkmate the losing king staggers, loses his crown and crashes to the ground, just like a real fall.<br><br><b>Drag &amp; camera:</b> press and drag one of your pieces to its target square to move — dragging an empty square still orbits the camera. Tap the 🎥 Reset view button or double-tap an empty square to return the camera to the standard angle, so you can never get stuck sideways again.<br><br><b>Hint:</b> the 💡 Hint button only suggests a legal move for your turn, freshly computed from the current position every time you tap it.<br><br><b>Capture video:</b> each clip plays at most 8 seconds then closes on its own; tap to exit early. On back-to-back captures the next clip is skipped so the board is never locked for long."
@@ -3552,7 +3565,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       var hitP = new THREE.Mesh(HIT_GEO, HIT_MAT);
       hitP.position.y = 1.0; hitP.visible = false;
       g.add(hitP); g.hitProxy = hitP;
-      g.scale.set(0.78, 0.78, 0.78); /* dot61: pieces overflowed their square */
+      g.scale.set(0.84, 0.84, 0.84); /* dot63: 0.78 read too small (Dien 13/12); 0.84 base stays in-square */
       return g;
     }
 
@@ -3572,7 +3585,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       scene.background = new THREE.Color(0x0b0d12);
       scene.fog = new THREE.Fog(0x0b0d12, 16, 30);
       camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-      camera.position.set(0, 11.2, 12.6);
+      camera.position.set(0, 12.2, 9.6); /* dot63 bigger board */
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: LOW_GPU ? "low-power" : "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW_GPU ? 1.5 : 2));
       /* the shadow pass re-renders this whole ~2,000-mesh scene a second time
@@ -3676,7 +3689,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       hl.hintArrow = new THREE.Mesh(new THREE.ConeGeometry(0.18,0.45,16), new THREE.MeshBasicMaterial({color:0x37d67a,depthTest:false,transparent:true,opacity:0.95}));
       hl.hintArrow.visible=false; hl.hintArrow.renderOrder=11; scene.add(hl.hintArrow);
       controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.target.set(0, 0.2, 0.35);
+      controls.target.set(0, 0.2, 0.85); /* dot63 centre board vertically */
       controls.enableDamping = true; controls.dampingFactor = 0.08;
       controls.minDistance = 5.5; controls.maxDistance = 19;
       controls.maxPolarAngle = 1.15; controls.minPolarAngle = 0.25; controls.minAzimuthAngle=-Infinity; controls.maxAzimuthAngle=Infinity; /* dot61: the +-1.2 clamp stopped flipCamera halfway (board left diagonal) */ controls.enableDamping=true;
@@ -3746,7 +3759,12 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         renderer.setPixelRatio(pr);
       }
       renderer.setSize(w, h);
-      camera.aspect = w / h; camera.updateProjectionMatrix();
+      camera.aspect = w / h;
+      /* dot63: wider-than-tall stage (portrait phone) — narrow the vertical
+         FOV so horizontal framing is unchanged and the board fills the
+         canvas height instead of sitting in black bands. */
+      camera.fov = camera.aspect > 1 ? 2 * Math.atan(Math.tan(21 * Math.PI / 180) / camera.aspect) * 180 / Math.PI : 42;
+      camera.updateProjectionMatrix();
       /* đợt 50 — first-zoom black screen: setSize() wipes the drawing
          buffer, so a resize without a render request leaves the canvas
          black until the next move or camera drag. Request the render here
@@ -3805,7 +3823,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         grp.userData = { sq: sq, type: p.t, color: p.c, pid: p.id };
         if (grp.hitProxy){ grp.hitProxy.userData.sq = sq; grp.hitProxy.userData.pid = p.id; }
         grp.rotation.set(0, p.c === "w" ? Math.PI : 0, 0);
-        if (instant){ var pp = sqToXZ(sq); grp.position.set(pp.x, 0, pp.z); grp.rotation.x = 0; grp.rotation.z = 0; grp.scale.set(0.78,0.78,0.78); grp.visible = true;
+        if (instant){ var pp = sqToXZ(sq); grp.position.set(pp.x, 0, pp.z); grp.rotation.x = 0; grp.rotation.z = 0; grp.scale.set(0.84,0.84,0.84); grp.visible = true;
           if (grp.limbs) resetWalk(grp);
           if (grp.crownObj){ grp.crownObj.position.set(0, 0, 0); grp.crownObj.rotation.set(0, 0, 0); }
         }
@@ -3891,7 +3909,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       pieceGroups = {};
       syncPiecesFromState(G.state, true);
       viewSide = G.mode === "pvai" || G.mode === "tour" ? G.humanSide : "w";
-      if (camera){ camera.position.set(0, 11.2, viewSide === "w" ? 12.6 : -12.6); if (controls) controls.target.set(0, 0.2, viewSide === "w" ? 0.35 : -0.35); }
+      if (camera){ camera.position.set(0, 12.2, viewSide === "w" ? 9.6 : -9.6); if (controls) controls.target.set(0, 0.2, viewSide === "w" ? 0.85 : -0.85); }
       el("modeSel").value = G.mode; el("sideSel").value = G.humanSide;
       el("diffSel").value = String(G.difficulty); el("depthSel").value = String(G.depthSel);
       el("levelSel").value = String(G.level);
@@ -5167,9 +5185,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       /* dot61: Reset view goes back to the player's own side (White in
          2-player), not whichever side Flip left the camera on. */
       viewSide = (G && (G.mode === "pvai" || G.mode === "tour")) ? G.humanSide : "w";
-      var z = viewSide === "w" ? 12.6 : -12.6;
-      camAnim = { from: camera.position.clone(), to: new THREE.Vector3(0, 11.2, z),
-                  fromT: controls.target.clone(), toT: new THREE.Vector3(0, 0.2, viewSide === "w" ? 0.35 : -0.35),
+      var z = viewSide === "w" ? 9.6 : -9.6;
+      camAnim = { from: camera.position.clone(), to: new THREE.Vector3(0, 12.2, z),
+                  fromT: controls.target.clone(), toT: new THREE.Vector3(0, 0.2, viewSide === "w" ? 0.85 : -0.85),
                   t: 0, dur: 0.35 };
       if (controls) controls.enabled = true;
     }
@@ -5626,16 +5644,23 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       var rot = rotDeg;
       var localW = (rot === 90 || rot === 270) ? vh : vw;
       var localH = (rot === 90 || rot === 270) ? vw : vh;
-      var size;
+      var sizeW, sizeH;
       if (landOn){
-        var panelW = document.body.classList.contains("panelHidden") ? 0 : 392;
-        size = Math.floor(Math.min(localH - 12, localW - panelW));
+        /* dot63: panel capped at 300px; closing it lets the board grow */
+        var panelW = document.body.classList.contains("panelHidden") ? 8 : 312;
+        sizeW = sizeH = Math.floor(Math.min(localH - 8, localW - panelW));
       } else {
-        size = Math.floor(Math.min(localW, localH - 170));
+        /* dot63 portrait: board full width, stage 0.82x as tall (the board
+           drawing is ~0.66 of width tall; square stage left big black bands
+           and the button panel squeezed the rest). Reserve ~150px below for
+           the slim strip + compact button bar. */
+        sizeW = Math.floor(Math.min(localW, (localH - 150) / 0.82));
+        sizeW = Math.max(200, sizeW);
+        sizeH = Math.round(sizeW * 0.82);
       }
-      size = Math.max(120, size);
-      st.style.width = size + "px";
-      st.style.height = size + "px";
+      sizeW = Math.max(120, sizeW); sizeH = Math.max(120, sizeH);
+      st.style.width = sizeW + "px";
+      st.style.height = sizeH + "px";
       /* đợt 58 — ghim cỡ #app bằng viewport thật: 100vh trên iOS Safari lệch
          với innerHeight khi thanh URL hiện, làm khung xoay thừa/thiếu, bàn cờ
          bị cắt. Xoay 90°/270° thì khung đảo (rộng = vh, cao = vw); 180° giữ
@@ -5901,8 +5926,8 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     }
     function zoomBack(){
       if (!camera || !controls) return;
-      var to = savedView ? savedView.pos : new THREE.Vector3(0, 11.2, viewSide === "w" ? 12.6 : -12.6);
-      var toT = savedView ? savedView.tgt : new THREE.Vector3(0, 0.2, viewSide === "w" ? 0.35 : -0.35);
+      var to = savedView ? savedView.pos : new THREE.Vector3(0, 12.2, viewSide === "w" ? 9.6 : -9.6);
+      var toT = savedView ? savedView.tgt : new THREE.Vector3(0, 0.2, viewSide === "w" ? 0.85 : -0.85);
       camAnim = { t: 0, dur: 0.7,
         from: camera.position.clone(),
         to: to,
@@ -5920,11 +5945,12 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
          lerp to the opposite side instead flew the camera up over the board
          and back down ("lật bàn lên xong lật xuống"). Works from any
          starting angle the player has dragged the camera to. */
-      var tx = controls.target.x, tz = controls.target.z;
+      var tx = 0, tz = 0; /* dot63: orbit the board centre, target mirrors too */
       var dx = camera.position.x - tx, dz = camera.position.z - tz;
-      var r = Math.sqrt(dx * dx + dz * dz) || 9.4;
+      var r = Math.sqrt(dx * dx + dz * dz) || 9.6;
       var a0 = Math.atan2(dx, dz);
-      camAnim = { t: 0, dur: 0.9, orbit: { cx: tx, cz: tz, r: Math.max(r, 12.6), y: Math.max(camera.position.y, 11.2), a0: a0, a1: a0 + Math.PI } };
+      camAnim = { t: 0, dur: 0.9, orbit: { cx: tx, cz: tz, r: Math.max(r, 9.6), y: Math.max(camera.position.y, 12.2), a0: a0, a1: a0 + Math.PI },
+                  fromT: controls.target.clone(), toT: new THREE.Vector3(0, 0.2, viewSide === "w" ? 0.85 : -0.85) };
     }
     function startNewGame(){
       setMenu(false); /* a new game is played on the board, not under the drawer */
@@ -5951,7 +5977,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       pieceGroups = {};
       syncPiecesFromState(G.state, true);
       viewSide = G.mode === "pvai" || G.mode === "tour" ? G.humanSide : "w";
-      if (camera){ camera.position.set(0, 11.2, viewSide === "w" ? 12.6 : -12.6); if (controls) controls.target.set(0, 0.2, viewSide === "w" ? 0.35 : -0.35); }
+      if (camera){ camera.position.set(0, 12.2, viewSide === "w" ? 9.6 : -9.6); if (controls) controls.target.set(0, 0.2, viewSide === "w" ? 0.85 : -0.85); }
       sfx("start");
       G.lastQualityText = ""; updateAnnounceRow(); /* dot62: score/announce reset with the new game */
       refreshHighlights(); updateUI();
