@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v3.5</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
+    <title>Battle Chess 3D v3.6</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -575,7 +575,7 @@
         replay:"▶ Phát Lại", resign:"Xin thua", draw:"Xin hòa", live:"Về ván đấu",
         menu:"Thực đơn", viewSound:"Hiển thị & âm thanh",
         aiPlay:"🤖 AI chơi thay", aiPlayOn:"🤖 AI đang chơi thay ✓", aiPlayFor:"AI chơi thay",
-        stripCredits:"Battle Chess 3D v3.5 © Phú Trần Diên",
+        stripCredits:"Battle Chess 3D v3.6 © Phú Trần Diên",
         announce:"Thông báo", announceIdle:"Chưa có nước đi hay.", scoreLbl:"Điểm", captured:"Quân đã ăn", goodMove:"Nước đi hay!", greatMove:"Nước đi xuất sắc!",
         white:"Trắng", black:"Đen", turnOf:"Lượt của", thinking:"AI đang nghĩ…",
         check:"CHIẾU TƯỚNG!", checkmate:"CHIẾU BÍ!", castle:"NHẬP THÀNH!", stalemate:"Hết nước đi — Hòa!",
@@ -629,7 +629,7 @@
         replay:"▶ Replay", resign:"Resign", draw:"Offer draw", live:"Back to game",
         menu:"Menu", viewSound:"View & sound",
         aiPlay:"🤖 AI plays for me", aiPlayOn:"🤖 AI is playing ✓", aiPlayFor:"AI playing",
-        stripCredits:"Battle Chess 3D v3.5 © Tran Dien Phu",
+        stripCredits:"Battle Chess 3D v3.6 © Tran Dien Phu",
         announce:"Announcements", announceIdle:"No great move yet.", scoreLbl:"Score", captured:"Captured pieces", goodMove:"Good move!", greatMove:"Excellent move!",
         white:"White", black:"Black", turnOf:"Turn", thinking:"AI is thinking…",
         check:"CHECK!", checkmate:"CHECKMATE!", castle:"CASTLING!", stalemate:"Stalemate — Draw!",
@@ -5405,7 +5405,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
             tc = Math.max(0, Math.min(1, tc));
             var dcx = (pointerV.x - (v0.x + acx * tc)) * asp80, dcy = pointerV.y - (v0.y + acy * tc);
             var dd2 = dcx * dcx + dcy * dcy;
-            if (dd2 < 0.00032){ dd2 *= pc.t === "p" ? 0.01 : 0.02; } /* dot80 near-plume priority, aspect-corrected */
+            if (pc.t === "p"){
+              if (dd2 < 0.0036 && pointerV.y <= vc.y + 0.008) dd2 = Math.max(dd2 - 0.0018, dd2 * 0.0001); /* dot81 wide plume priority, Y-gated */
+            } else if (dd2 < 0.00032){ dd2 *= 0.02; } /* dot80 knight-head priority */
             if (dd2 < dd) dd = dd2;
           }
           if (dd < bestD){ bestD = dd; firstProxy = proxyHits[pi]; }
@@ -5432,9 +5434,11 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
             t79 = Math.max(0, Math.min(1, t79));
             var dx79 = (pointerV.x - (a79.x + abx79 * t79)) * asp80, dy79 = pointerV.y - (a79.y + aby79 * t79);
             var q79 = dx79 * dx79 + dy79 * dy79;
-            var fac79 = pc79.t === "p" ? 0.01 : 0.02;
-            if (q79 < 0.00032 && q79 < bestD && fac79 * q79 < bestD){
-              bestD = fac79 * q79; firstProxy = { sq: sq79, pid: pc79.id };
+            var eff79 = pc79.t === "p"
+              ? ((q79 < 0.0036 && pointerV.y <= b79.y + 0.008) ? Math.max(q79 - 0.0018, q79 * 0.0001) : q79) /* dot81 */
+              : (q79 < 0.00032 ? q79 * 0.02 : q79);
+            if (eff79 < bestD && (pc79.t === "p" ? q79 < 0.0036 : q79 < 0.00032)){
+              bestD = eff79; firstProxy = { sq: sq79, pid: pc79.id };
             }
           }
         }
