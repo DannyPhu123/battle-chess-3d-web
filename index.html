@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v2.1</title><!-- dot63: bigger board (Dien iPhone portrait), keep #22 AI plays for me -->
+    <title>Battle Chess 3D v2.1</title><!-- dot64: restore pre-v1.8 layout/camera/video (Dien: lam nhu ban cu), keep #22 AI plays for me -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -328,16 +328,12 @@
       @keyframes bcspin{to{transform:rotate(360deg)}}
       #menuCloseBtn{position:sticky;top:0;z-index:5;min-width:44px;min-height:44px;font-size:18px}
       details.box{position:relative;z-index:2} #moveList{height:auto;max-height:120px;min-height:36px}
-      #capVideoWrap{inset:auto 0 0 auto;width:min(52%,420px);height:min(52%,420px);border:2px solid var(--gold-dim);border-radius:12px 0 0 0;background:#000}
       #capSkipBtn{position:absolute;top:8px;right:8px;z-index:42;background:rgba(0,0,0,.8);color:#fff}
       button,select,summary{overflow-wrap:anywhere;white-space:normal}
       #bottomBar button{font-family:system-ui,sans-serif}
-      @media(min-width:901px){body.land #panel{display:flex!important} body.land #stage{width:min(100vh,calc(100vw - 380px))}}
       /* dot61: landscape panel was flex:1 (nearly half a wide screen) and
          could never close (display:flex!important beat setMenu). Cap it at
          380px, centre the board in the rest, and let the X hide it. */
-      body.land #boardCol{flex:1 1 auto}
-      body.land #panel{flex:0 1 380px;max-width:380px}
       body.land.panelHidden #panel{display:none!important}
       body.land.panelHidden #menuBtn{display:block}
       /* dot62: panel children were flex-shrunk into thin strips (How to
@@ -348,22 +344,8 @@
       #panel>*{flex-shrink:0}
       details.box summary{letter-spacing:.06em;white-space:normal;overflow-wrap:break-word}
       button,select,summary{overflow-wrap:break-word}
-      #capVideoWrap{width:min(38%,340px);height:auto;aspect-ratio:16/9;background:transparent;overflow:hidden}
-      #capVideo{object-fit:cover;background:transparent}
-      #capVideoHint{display:none}
-      /* dot63: Dien 13/12 "board too small, hard to play" (iPhone portrait:
-         board mid-screen, big black bands above/below in the canvas, button
-         panel below took nearly half the screen). Landscape panel 380->300px
-         so width-limited screens give the board more room. Portrait: stage
-         is full-width but only 0.82x as tall (fitBoard) with FOV compensated
-         in resize(), so the board fills the canvas with no black bands; the
-         button bar below is compact (4 per row, small) and the captured
-         strip is slim, so board+buttons fit one phone screen. */
-      body.land #panel{flex:0 1 300px;max-width:300px}
-      @media(min-width:901px){body.land #stage{width:min(100vh,calc(100vw - 300px))}}
-      body:not(.land) #bottomBar{gap:6px;width:100vw;margin:6px auto 0;padding:0 6px}
-      body:not(.land) #bottomBar button{flex:1 1 22%;padding:6px 4px;font-size:12px;min-height:2rem}
-      body:not(.land) #boardStrip{margin-top:4px;padding:3px 8px}
+      /* dot64: capture video back to old full-frame (base rule inset:0) */
+      /* dot64: old layout restored (panel flex:1, portrait square stage, old button bar) */
     </style>
   </head>
   <body>
@@ -2542,14 +2524,14 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       var M = {
         skin:  stdMat(W ? 0xf4c491 : 0xeab98d, 0.62, 0),
         eye:   stdMat(0x1c1310, 0.35, 0),
-        cloth: stdMat(W ? 0xe7dcc0 : 0x5d5870, 0.78, 0),          /* tunic / robe */
-        accent:stdMat(W ? 0xffffff : 0x454552, 0.62, 0.05),        /* cape / sash: WHITE vs BLACK (Diên 27/11: plain white/black cloaks, no pale yellow / dark navy — the old colours confused the eye in play) */
+        cloth: stdMat(W ? 0xe7dcc0 : 0x33313f, 0.78, 0),          /* tunic / robe */
+        accent:stdMat(W ? 0xffffff : 0x0f0f12, 0.62, 0.05),        /* cape / sash: WHITE vs BLACK (Diên 27/11: plain white/black cloaks, no pale yellow / dark navy — the old colours confused the eye in play) */
         dress: stdMat(W ? 0x7d9fd6 : 0x571e38, 0.55, 0.08),        /* queen gown: sky blue vs wine */
         dress2:stdMat(W ? 0x2f5da8 : 0x2a0f22, 0.6, 0.05),
-        armor: stdMat(W ? 0xc9cedb : 0x76839c, 0.3, 0.9),          /* polished vs dark steel */
+        armor: stdMat(W ? 0xc9cedb : 0x434a5c, 0.3, 0.9),          /* polished vs dark steel */
         steel: stdMat(0xd9dde6, 0.22, 0.95),
         stone: stdMat(W ? 0xb3ab9c : 0x5b5a63, 0.9, 0),
-        stone2:stdMat(W ? 0x8f8778 : 0x55535e, 0.92, 0),
+        stone2:stdMat(W ? 0x8f8778 : 0x3d3c44, 0.92, 0),
         gold:  MAT.gold,
         wood:  stdMat(0x6e4520, 0.8, 0),
         boots: stdMat(0x4a3220, 0.8, 0),
@@ -2729,8 +2711,8 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
            left arm. He walks on two legs like every pawn ---- */
         var skinBk = stdMat(0x6e4530, 0.58, 0);            /* dark skin, like the black bishop & king */
         var Mk = Object.assign({}, M, { skin: skinBk });
-        var blackP = stdMat(0x2c2f3a, 0.22, 0.85);         /* glossy black plate */
-        var blackDkP = stdMat(0x3a3d4a, 0.35, 0.8);        /* shaded black plate */
+        var blackP = stdMat(0x17181d, 0.22, 0.85);         /* glossy black plate */
+        var blackDkP = stdMat(0x23242b, 0.35, 0.8);        /* shaded black plate */
         var goldDkBk = stdMat(0xc9962e, 0.45, 0.85);       /* deep gold */
         var gemBlueBk = stdMat(0x2456c8, 0.25, 0.1, 0x0a2a8f, 0.8);
         var gemPurpBk = stdMat(0x8b2fc9, 0.25, 0.1, 0x4a0d8f, 0.8);
@@ -2852,15 +2834,15 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         var Wr = color === "w";
         var skinR = Wr ? M.skin : stdMat(0x6e4530, 0.58, 0);          /* the black general's dark skin */
         var Mr = Object.assign({}, M, { skin: skinR });
-        var plateR = stdMat(Wr ? 0xd7dce6 : 0x2c2f3a, Wr ? 0.25 : 0.22, Wr ? 0.95 : 0.85);   /* silver vs glossy black plate */
-        var plateDkR = stdMat(Wr ? 0x9aa2b2 : 0x3a3d4a, 0.38, 0.85);
+        var plateR = stdMat(Wr ? 0xd7dce6 : 0x17181d, Wr ? 0.25 : 0.22, Wr ? 0.95 : 0.85);   /* silver vs glossy black plate */
+        var plateDkR = stdMat(Wr ? 0x9aa2b2 : 0x23242b, 0.38, 0.85);
         var goldDkR = stdMat(0xc9962e, 0.45, 0.85);
         var gemAR = stdMat(0x2456c8, 0.25, 0.1, 0x0a2a8f, 0.8);              /* blue gems, both rooks */
         var gemBR = Wr ? gemAR : stdMat(0x8b2fc9, 0.25, 0.1, 0x4a0d8f, 0.8); /* purple gems for Black */
-        var capeR = stdMat(Wr ? 0xffffff : 0x23232c, 0.85, 0, Wr ? 0xffffff : 0, Wr ? 0.3 : 0); /* WHITE cape (White) vs BLACK cape (Black) — Diên 28/11: white cape is self-lit (emissive 0.3) so it still reads white from behind in the dark scene; black cape stays unlit */
+        var capeR = stdMat(Wr ? 0xffffff : 0x0f0f12, 0.85, 0, Wr ? 0xffffff : 0, Wr ? 0.3 : 0); /* WHITE cape (White) vs BLACK cape (Black) — Diên 28/11: white cape is self-lit (emissive 0.3) so it still reads white from behind in the dark scene; black cape stays unlit */
         var hairR = stdMat(Wr ? 0x5f3d22 : 0x14100e, 0.7, 0);                /* brown hair vs black hair */
         var stoneR = stdMat(Wr ? 0xb3ab9c : 0x3d3c44, 0.9, 0);               /* pale turret stone vs dark */
-        var stoneDkR = stdMat(Wr ? 0x8f8778 : 0x3a3d4a, 0.92, 0);
+        var stoneDkR = stdMat(Wr ? 0x8f8778 : 0x23242b, 0.92, 0);
         var bannerR = stdMat(Wr ? 0xf2ead8 : 0x24439f, 0.6, 0.05);           /* ivory shield face vs blue banner */
         /* the side emblem: a golden lion rampant (White) / a golden fleur-de-lis (Black) */
         var makeEmblemR = function(s){
@@ -3033,12 +3015,12 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         var Wn = color === "w";
         var skinN = Wn ? M.skin : stdMat(0x6e4530, 0.58, 0);            /* dark skin for the black knight */
         var Mn = Object.assign({}, M, { skin: skinN });
-        var plateN = stdMat(Wn ? 0xd7dce6 : 0x2c2f3a, Wn ? 0.25 : 0.22, Wn ? 0.95 : 0.85);   /* silver vs glossy black plate */
-        var plateDkN = stdMat(Wn ? 0x9aa2b2 : 0x3a3d4a, 0.38, 0.85);
+        var plateN = stdMat(Wn ? 0xd7dce6 : 0x17181d, Wn ? 0.25 : 0.22, Wn ? 0.95 : 0.85);   /* silver vs glossy black plate */
+        var plateDkN = stdMat(Wn ? 0x9aa2b2 : 0x23242b, 0.38, 0.85);
         var goldDkN = stdMat(0xc9962e, 0.45, 0.85);
         var gemAN = stdMat(Wn ? 0xdfe9ff : 0x2456c8, 0.2, 0.1, Wn ? 0x8fb4ff : 0x0a2a8f, 0.7);   /* clear crystal vs blue gem */
         var gemBN = stdMat(Wn ? 0x2456c8 : 0x8b2fc9, 0.25, 0.1, Wn ? 0x0a2a8f : 0x4a0d8f, 0.8);   /* blue vs purple gem */
-        var coatN = stdMat(Wn ? 0xefe9dd : 0x2a2a33, 0.6, 0.05);        /* the horse: white vs black */
+        var coatN = stdMat(Wn ? 0xefe9dd : 0x17171b, 0.6, 0.05);        /* the horse: white vs black */
         var maneN = stdMat(Wn ? 0xf7f2e6 : 0x0c0c0e, 0.92, 0);           /* long white mane & tail vs black */
         var hairN = stdMat(Wn ? 0x5f3d22 : 0x14100e, 0.7, 0);            /* brown hair vs black hair */
         /* a golden lion rampant (White) / a golden fleur-de-lis (Black), reused on the
@@ -3199,9 +3181,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
              crozier and a great gold cross with blue gems ---- */
           var skinBb = stdMat(0x6e4530, 0.58, 0);
           var Mb = Object.assign({}, M, { skin: skinBb });
-          var albB = stdMat(0x2e2e3a, 0.55, 0.05);          /* black robe — the black bishop wears black, never white */
+          var albB = stdMat(0x1b1b22, 0.55, 0.05);          /* black robe — the black bishop wears black, never white */
           var mitreMatB = stdMat(0xf2ead8, 0.55, 0.05);     /* the mitre stays cream-and-gold, like the portrait */
-          var copeB = stdMat(0x23232c, 0.62, 0.05);         /* BLACK velvet cope — Diên 28/11 */
+          var copeB = stdMat(0x0f0f12, 0.62, 0.05);         /* BLACK velvet cope — Diên 28/11 */
           var furB = stdMat(0xf5f0e6, 0.95, 0);
           var gemBlueB = stdMat(0x2456c8, 0.25, 0.1, 0x0a2a8f, 0.8);
           var beardBb = stdMat(0xd8d2c6, 0.85, 0);
@@ -3339,9 +3321,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
            white fur. Both wear a jeweled gold crown and hold a gold sceptre topped
            with a blue orb ---- */
         var Wq = color === "w";
-        var dressQ = stdMat(Wq ? 0xf2ead8 : 0x2e2e3a, 0.55, 0.05);   /* ivory gown vs BLACK gown — the black queen wears black, never white */
-        var panelQ = stdMat(Wq ? 0xe7d9b8 : 0x40404e, 0.55, 0.05);   /* embroidered front panel: pale gold vs dark charcoal-black */
-        var velvetQ = stdMat(0x23232c, 0.62, 0.05);                  /* BLACK velvet for the black queen's cape — Diên 28/11 */
+        var dressQ = stdMat(Wq ? 0xf2ead8 : 0x1b1b22, 0.55, 0.05);   /* ivory gown vs BLACK gown — the black queen wears black, never white */
+        var panelQ = stdMat(Wq ? 0xe7d9b8 : 0x2b2b34, 0.55, 0.05);   /* embroidered front panel: pale gold vs dark charcoal-black */
+        var velvetQ = stdMat(0x0f0f12, 0.62, 0.05);                  /* BLACK velvet for the black queen's cape — Diên 28/11 */
         var capePaleQ = stdMat(0xffffff, 0.9, 0, 0xffffff, 0.3);                    /* WHITE cape for the white queen, self-lit so it reads white from behind — Diên 28/11 */
         var furQ = stdMat(0xf5f0e6, 0.95, 0);
         var spotQ = stdMat(0x1c1a17, 0.9, 0);
@@ -3439,8 +3421,8 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
            (King of France) and a shiny black-metal French sword in his right hand.
            Both wear a jeweled gold crown ---- */
         var W = color === "w";
-        var robeK = stdMat(W ? 0xf2ead8 : 0x2e2e3a, 0.55, 0.05);      /* cream robe (White) vs BLACK robe (Black) — the black king wears black, never white */
-        var capeK = stdMat(W ? 0xffffff : 0x23232c, 0.68, 0.05, W ? 0xffffff : 0, W ? 0.3 : 0); /* WHITE cape (White) vs BLACK cape (Black) — Diên 28/11: white cape is self-lit (emissive 0.3) so it still reads white from behind in the dark scene; black cape stays unlit */
+        var robeK = stdMat(W ? 0xf2ead8 : 0x1b1b22, 0.55, 0.05);      /* cream robe (White) vs BLACK robe (Black) — the black king wears black, never white */
+        var capeK = stdMat(W ? 0xffffff : 0x0f0f12, 0.68, 0.05, W ? 0xffffff : 0, W ? 0.3 : 0); /* WHITE cape (White) vs BLACK cape (Black) — Diên 28/11: white cape is self-lit (emissive 0.3) so it still reads white from behind in the dark scene; black cape stays unlit */
         var furK = stdMat(0xf5f0e6, 0.95, 0);                          /* white fur trim on both */
         var spotK = stdMat(0x1c1a17, 0.9, 0);
         var gemBlue = stdMat(0x2456c8, 0.25, 0.1, 0x0a2a8f, 0.8);
@@ -3565,7 +3547,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       var hitP = new THREE.Mesh(HIT_GEO, HIT_MAT);
       hitP.position.y = 1.0; hitP.visible = false;
       g.add(hitP); g.hitProxy = hitP;
-      g.scale.set(0.84, 0.84, 0.84); /* dot63: 0.78 read too small (Dien 13/12); 0.84 base stays in-square */
+      g.scale.set(1, 1, 1); /* dot64: old piece size restored */
       return g;
     }
 
@@ -3585,7 +3567,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       scene.background = new THREE.Color(0x0b0d12);
       scene.fog = new THREE.Fog(0x0b0d12, 16, 30);
       camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-      camera.position.set(0, 12.2, 9.6); /* dot63 bigger board */
+      camera.position.set(0, 9.2, 9.4); /* dot64: old camera restored */
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: LOW_GPU ? "low-power" : "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW_GPU ? 1.5 : 2));
       /* the shadow pass re-renders this whole ~2,000-mesh scene a second time
@@ -3595,7 +3577,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
+      renderer.toneMappingExposure = 1.0;
       stage.insertBefore(renderer.domElement, stage.firstChild);
       /* iOS kills the WebGL context when the tab runs out of graphics memory;
          surface that with a tap-to-reload message instead of a silent freeze */
@@ -3620,9 +3602,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         } catch(e){}
       }
       MAT.ivory = new THREE.MeshStandardMaterial({ color: 0xdfc79c, roughness: 0.46, metalness: 0.05 });
-      MAT.obsidian = new THREE.MeshStandardMaterial({ color: 0x3a3f4c, roughness: 0.36, metalness: 0.30 });
+      MAT.obsidian = new THREE.MeshStandardMaterial({ color: 0x23262e, roughness: 0.36, metalness: 0.30 });
       MAT.gold = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 1.0 });
-      var hemi = new THREE.HemisphereLight(0xdfe8ff, 0x1a1409, 0.55); scene.add(hemi);
+      var hemi = new THREE.HemisphereLight(0xdfe8ff, 0x1a1409, 0.38); scene.add(hemi);
       var key = new THREE.DirectionalLight(0xfff1d6, 2.0);
       key.position.set(6, 11, 4); key.castShadow = !LOW_GPU;
       key.shadow.mapSize.set(1024, 1024);
@@ -3654,10 +3636,10 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       }
       var files = "abcdefgh";
       for (var f = 0; f < 8; f++){
-        var l1 = makeLabel(files[f]); l1.position.set(f - 3.5, -0.045, 4.28); scene.add(l1);
-        var l2 = makeLabel(files[f]); l2.position.set(f - 3.5, -0.045, -4.28); l2.rotation.z = Math.PI; scene.add(l2);
-        var r1 = makeLabel(String(f + 1)); r1.position.set(-4.28, -0.045, 3.5 - f); scene.add(r1);
-        var r2 = makeLabel(String(f + 1)); r2.position.set(4.28, -0.045, 3.5 - f); scene.add(r2);
+        var l1 = makeLabel(files[f]); l1.position.set(f - 3.5, -0.045, 4.42); scene.add(l1);
+        var l2 = makeLabel(files[f]); l2.position.set(f - 3.5, -0.045, -4.42); l2.rotation.z = Math.PI; scene.add(l2);
+        var r1 = makeLabel(String(f + 1)); r1.position.set(-4.42, -0.045, 3.5 - f); scene.add(r1);
+        var r2 = makeLabel(String(f + 1)); r2.position.set(4.42, -0.045, 3.5 - f); scene.add(r2);
       }
       /* legal-move dots pool */
       hl.dots = [];
@@ -3689,10 +3671,10 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       hl.hintArrow = new THREE.Mesh(new THREE.ConeGeometry(0.18,0.45,16), new THREE.MeshBasicMaterial({color:0x37d67a,depthTest:false,transparent:true,opacity:0.95}));
       hl.hintArrow.visible=false; hl.hintArrow.renderOrder=11; scene.add(hl.hintArrow);
       controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.target.set(0, 0.2, 0.85); /* dot63 centre board vertically */
+      controls.target.set(0, 0.2, 0);
       controls.enableDamping = true; controls.dampingFactor = 0.08;
-      controls.minDistance = 5.5; controls.maxDistance = 19;
-      controls.maxPolarAngle = 1.15; controls.minPolarAngle = 0.25; controls.minAzimuthAngle=-Infinity; controls.maxAzimuthAngle=Infinity; /* dot61: the +-1.2 clamp stopped flipCamera halfway (board left diagonal) */ controls.enableDamping=true;
+      controls.minDistance = 5.5; controls.maxDistance = 16;
+      controls.maxPolarAngle = 1.35; controls.minPolarAngle = 0.15; controls.enableDamping=true;
       controls.enablePan = false;
       raycaster = new THREE.Raycaster(); pointerV = new THREE.Vector2();
       /* On-demand rendering: the board is static between moves, so only render
@@ -3759,12 +3741,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         renderer.setPixelRatio(pr);
       }
       renderer.setSize(w, h);
-      camera.aspect = w / h;
-      /* dot63: wider-than-tall stage (portrait phone) — narrow the vertical
-         FOV so horizontal framing is unchanged and the board fills the
-         canvas height instead of sitting in black bands. */
-      camera.fov = camera.aspect > 1 ? 2 * Math.atan(Math.tan(21 * Math.PI / 180) / camera.aspect) * 180 / Math.PI : 42;
-      camera.updateProjectionMatrix();
+      camera.aspect = w / h; camera.updateProjectionMatrix();
       /* đợt 50 — first-zoom black screen: setSize() wipes the drawing
          buffer, so a resize without a render request leaves the canvas
          black until the next move or camera drag. Request the render here
@@ -3823,7 +3800,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         grp.userData = { sq: sq, type: p.t, color: p.c, pid: p.id };
         if (grp.hitProxy){ grp.hitProxy.userData.sq = sq; grp.hitProxy.userData.pid = p.id; }
         grp.rotation.set(0, p.c === "w" ? Math.PI : 0, 0);
-        if (instant){ var pp = sqToXZ(sq); grp.position.set(pp.x, 0, pp.z); grp.rotation.x = 0; grp.rotation.z = 0; grp.scale.set(0.84,0.84,0.84); grp.visible = true;
+        if (instant){ var pp = sqToXZ(sq); grp.position.set(pp.x, 0, pp.z); grp.rotation.x = 0; grp.rotation.z = 0; grp.scale.set(1,1,1); grp.visible = true;
           if (grp.limbs) resetWalk(grp);
           if (grp.crownObj){ grp.crownObj.position.set(0, 0, 0); grp.crownObj.rotation.set(0, 0, 0); }
         }
@@ -3909,7 +3886,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       pieceGroups = {};
       syncPiecesFromState(G.state, true);
       viewSide = G.mode === "pvai" || G.mode === "tour" ? G.humanSide : "w";
-      if (camera){ camera.position.set(0, 12.2, viewSide === "w" ? 9.6 : -9.6); if (controls) controls.target.set(0, 0.2, viewSide === "w" ? 0.85 : -0.85); }
+      if (camera){ camera.position.set(0, 9.2, viewSide === "w" ? 9.4 : -9.4); if (controls) controls.target.set(0, 0.2, 0); }
       el("modeSel").value = G.mode; el("sideSel").value = G.humanSide;
       el("diffSel").value = String(G.difficulty); el("depthSel").value = String(G.depthSel);
       el("levelSel").value = String(G.level);
@@ -4534,13 +4511,14 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
            chiếu trận đánh: tốt/tượng/hậu/vua đi bộ tới gần nạn nhân, mã
            phi hết cỡ tới nơi, xe đi lên rồi bắn pháo vào nạn nhân. */
         function playVideoNow(){
-          /* dot62: clip plays in the corner WITHOUT locking the game —
-             the move completes now, buttons stay usable, Skip still works.
-             A failed clip just closes (no second fight on a finished move). */
-          playCapVideo(vurl, function(ok){ lastCapVideoEndAt = Date.now(); },
-            function(hasAudio){ if (!hasAudio) playCaptureSound(atk, vic, isKnight); });
-          if (victim) victim.visible = false;
-          stepOnto();
+          /* dot64 (old behaviour, Dien 13/12): the big capture video plays
+             full-frame and the game PAUSES — the move only completes after
+             the clip ends or Skip is tapped. A failed clip falls back to
+             the 3D fight. */
+          playCapVideo(vurl, function(ok){
+            if (ok){ lastCapVideoEndAt = Date.now(); if (victim) victim.visible = false; stepOnto(); }
+            else fight3D();
+          }, function(hasAudio){ if (!hasAudio) playCaptureSound(atk, vic, isKnight); });
         }
         if (isKnight){
           moveAudio("n", 0.55);
@@ -5185,9 +5163,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       /* dot61: Reset view goes back to the player's own side (White in
          2-player), not whichever side Flip left the camera on. */
       viewSide = (G && (G.mode === "pvai" || G.mode === "tour")) ? G.humanSide : "w";
-      var z = viewSide === "w" ? 9.6 : -9.6;
-      camAnim = { from: camera.position.clone(), to: new THREE.Vector3(0, 12.2, z),
-                  fromT: controls.target.clone(), toT: new THREE.Vector3(0, 0.2, viewSide === "w" ? 0.85 : -0.85),
+      var z = viewSide === "w" ? 9.4 : -9.4;
+      camAnim = { from: camera.position.clone(), to: new THREE.Vector3(0, 9.2, z),
+                  fromT: controls.target.clone(), toT: new THREE.Vector3(0, 0.2, 0),
                   t: 0, dur: 0.35 };
       if (controls) controls.enabled = true;
     }
@@ -5644,23 +5622,18 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       var rot = rotDeg;
       var localW = (rot === 90 || rot === 270) ? vh : vw;
       var localH = (rot === 90 || rot === 270) ? vw : vh;
-      var sizeW, sizeH;
+      var size;
       if (landOn){
-        /* dot63: panel capped at 300px; closing it lets the board grow */
-        var panelW = document.body.classList.contains("panelHidden") ? 8 : 312;
-        sizeW = sizeH = Math.floor(Math.min(localH - 8, localW - panelW));
+        /* dot64: old landscape sizing; only grows if user closed the panel */
+        size = document.body.classList.contains("panelHidden")
+          ? Math.floor(Math.min(localH - 12, localW - 8))
+          : Math.floor(Math.min(localH - 12, localW * 0.62));
       } else {
-        /* dot63 portrait: board full width, stage 0.82x as tall (the board
-           drawing is ~0.66 of width tall; square stage left big black bands
-           and the button panel squeezed the rest). Reserve ~150px below for
-           the slim strip + compact button bar. */
-        sizeW = Math.floor(Math.min(localW, (localH - 150) / 0.82));
-        sizeW = Math.max(200, sizeW);
-        sizeH = Math.round(sizeW * 0.82);
+        size = Math.floor(Math.min(localW, localH - 170));
       }
-      sizeW = Math.max(120, sizeW); sizeH = Math.max(120, sizeH);
-      st.style.width = sizeW + "px";
-      st.style.height = sizeH + "px";
+      size = Math.max(120, size);
+      st.style.width = size + "px";
+      st.style.height = size + "px";
       /* đợt 58 — ghim cỡ #app bằng viewport thật: 100vh trên iOS Safari lệch
          với innerHeight khi thanh URL hiện, làm khung xoay thừa/thiếu, bàn cờ
          bị cắt. Xoay 90°/270° thì khung đảo (rộng = vh, cao = vw); 180° giữ
@@ -5926,8 +5899,8 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     }
     function zoomBack(){
       if (!camera || !controls) return;
-      var to = savedView ? savedView.pos : new THREE.Vector3(0, 12.2, viewSide === "w" ? 9.6 : -9.6);
-      var toT = savedView ? savedView.tgt : new THREE.Vector3(0, 0.2, viewSide === "w" ? 0.85 : -0.85);
+      var to = savedView ? savedView.pos : new THREE.Vector3(0, 9.2, viewSide === "w" ? 9.4 : -9.4);
+      var toT = savedView ? savedView.tgt : new THREE.Vector3(0, 0.2, 0);
       camAnim = { t: 0, dur: 0.7,
         from: camera.position.clone(),
         to: to,
@@ -5945,12 +5918,11 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
          lerp to the opposite side instead flew the camera up over the board
          and back down ("lật bàn lên xong lật xuống"). Works from any
          starting angle the player has dragged the camera to. */
-      var tx = 0, tz = 0; /* dot63: orbit the board centre, target mirrors too */
+      var tx = controls.target.x, tz = controls.target.z;
       var dx = camera.position.x - tx, dz = camera.position.z - tz;
-      var r = Math.sqrt(dx * dx + dz * dz) || 9.6;
+      var r = Math.sqrt(dx * dx + dz * dz) || 9.4;
       var a0 = Math.atan2(dx, dz);
-      camAnim = { t: 0, dur: 0.9, orbit: { cx: tx, cz: tz, r: Math.max(r, 9.6), y: Math.max(camera.position.y, 12.2), a0: a0, a1: a0 + Math.PI },
-                  fromT: controls.target.clone(), toT: new THREE.Vector3(0, 0.2, viewSide === "w" ? 0.85 : -0.85) };
+      camAnim = { t: 0, dur: 0.9, orbit: { cx: tx, cz: tz, r: r, y: camera.position.y, a0: a0, a1: a0 + Math.PI } };
     }
     function startNewGame(){
       setMenu(false); /* a new game is played on the board, not under the drawer */
@@ -5977,7 +5949,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       pieceGroups = {};
       syncPiecesFromState(G.state, true);
       viewSide = G.mode === "pvai" || G.mode === "tour" ? G.humanSide : "w";
-      if (camera){ camera.position.set(0, 12.2, viewSide === "w" ? 9.6 : -9.6); if (controls) controls.target.set(0, 0.2, viewSide === "w" ? 0.85 : -0.85); }
+      if (camera){ camera.position.set(0, 9.2, viewSide === "w" ? 9.4 : -9.4); if (controls) controls.target.set(0, 0.2, 0); }
       sfx("start");
       G.lastQualityText = ""; updateAnnounceRow(); /* dot62: score/announce reset with the new game */
       refreshHighlights(); updateUI();
