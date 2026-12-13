@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v2.9</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
+    <title>Battle Chess 3D v3.0</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -574,7 +574,7 @@
         replay:"▶ Phát Lại", resign:"Xin thua", draw:"Xin hòa", live:"Về ván đấu",
         menu:"Thực đơn", viewSound:"Hiển thị & âm thanh",
         aiPlay:"🤖 AI chơi thay", aiPlayOn:"🤖 AI đang chơi thay ✓", aiPlayFor:"AI chơi thay",
-        stripCredits:"Battle Chess 3D v2.9 © Phú Trần Diên",
+        stripCredits:"Battle Chess 3D v3.0 © Phú Trần Diên",
         announce:"Thông báo", announceIdle:"Chưa có nước đi hay.", scoreLbl:"Điểm", captured:"Quân đã ăn", goodMove:"Nước đi hay!", greatMove:"Nước đi xuất sắc!",
         white:"Trắng", black:"Đen", turnOf:"Lượt của", thinking:"AI đang nghĩ…",
         check:"CHIẾU TƯỚNG!", checkmate:"CHIẾU BÍ!", castle:"NHẬP THÀNH!", stalemate:"Hết nước đi — Hòa!",
@@ -628,7 +628,7 @@
         replay:"▶ Replay", resign:"Resign", draw:"Offer draw", live:"Back to game",
         menu:"Menu", viewSound:"View & sound",
         aiPlay:"🤖 AI plays for me", aiPlayOn:"🤖 AI is playing ✓", aiPlayFor:"AI playing",
-        stripCredits:"Battle Chess 3D v2.9 © Tran Dien Phu",
+        stripCredits:"Battle Chess 3D v3.0 © Tran Dien Phu",
         announce:"Announcements", announceIdle:"No great move yet.", scoreLbl:"Score", captured:"Captured pieces", goodMove:"Good move!", greatMove:"Excellent move!",
         white:"White", black:"Black", turnOf:"Turn", thinking:"AI is thinking…",
         check:"CHECK!", checkmate:"CHECKMATE!", castle:"CASTLING!", stalemate:"Stalemate — Draw!",
@@ -5112,6 +5112,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     }
     function finishGame(endInfo, checkerType){
       G.over = true; G.result = endInfo;
+      clearHint(); refreshHighlights(); /* dot75: hint dies with the game */
       clearSavedGame();
       stopWatch();
       var winner = endInfo.winner || null;
@@ -5289,20 +5290,21 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         pointerV.y = 1 - sy * 2;
       }
     }
-    /* dot74: screen-space destination quad. The tinted square as SEEN
-       (projected corners, frame strip included) decides: any tap inside
-       that quad plays that move, even where the edge overlaps the pawn
-       image in front (c3 left edge over c2, e4 corners, d6 over d5).
-       Adjacent quads (e3/e4) share an edge; nearest centre breaks the
-       overlap so the bottom edge of e4 plays e4, never e3. Taps outside
-       every destination quad fall through to body/square picking, so
+    /* dot74/75: screen-space destination quad. The tinted square as
+       SEEN (projected corners, frame strip included) decides: any tap
+       inside that quad plays that move, even where the edge overlaps
+       the pawn image in front (c3 left edge over c2, e4 corners, d6
+       over d5). dot75: a wide edge band (+/-0.64) plus capture/far
+       tie priority, because the e3/e4 double frame strip read as e3
+       by nearest centre and taps just past the right edge of e4 /
+       left edge of d6 fell through to Illegal. Taps outside every
+       destination band fall through to body/square picking, so
        tapping another piece body still reselects it. */
     function destQuadHit(){
       if (!G || G.selected < 0 || !G.selectedMoves.length || !camera) return -1;
-      var best = -1, bestD = 1e9;
-      for (var qi = 0; qi < G.selectedMoves.length; qi++){
-        var to = G.selectedMoves[qi].to, c = sqToXZ(to), pts = [], inside = true, sign = 0;
-        [[-0.55, -0.55], [0.55, -0.55], [0.55, 0.55], [-0.55, 0.55]].forEach(function(o){
+      function quadInside(c, half){
+        var pts = [], sign = 0;
+        [[-half, -half], [half, -half], [half, half], [-half, half]].forEach(function(o){
           pts.push(new THREE.Vector3(c.x + o[0], 0.03, c.z + o[1]).project(camera));
         });
         for (var ei = 0; ei < 4; ei++){
@@ -5310,17 +5312,33 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
           var cr = (b.x - a.x) * (pointerV.y - a.y) - (b.y - a.y) * (pointerV.x - a.x);
           if (Math.abs(cr) < 1e-9) continue;
           var sg = cr > 0 ? 1 : -1;
-          if (!sign) sign = sg; else if (sg !== sign){ inside = false; break; }
+          if (!sign) sign = sg; else if (sg !== sign) return false;
         }
-        if (!inside) continue;
+        return true;
+      }
+      var best = -1, bestKey = null;
+      for (var qi = 0; qi < G.selectedMoves.length; qi++){
+        var mv = G.selectedMoves[qi], to = mv.to, c = sqToXZ(to);
+        /* dot75: true square first, wide edge band (+/-0.64) catches
+           taps on/just past the tinted frame (right edge of e4, left
+           edge of d6) that used to fall through to Illegal */
+        var exact = quadInside(c, 0.5);
+        if (!exact && !quadInside(c, 0.64)) continue;
         var cv = new THREE.Vector3(c.x, 0.03, c.z).project(camera);
         var dd = (pointerV.x - cv.x) * (pointerV.x - cv.x) + (pointerV.y - cv.y) * (pointerV.y - cv.y);
-        /* dot74: shared corner/edge ties (e4 bottom = e3 top, d6 right
-           = e6 left) go to the capture, else the farther destination */
-        var mv = G.selectedMoves[qi];
         var far = Math.max(Math.abs((to & 7) - (G.selected & 7)), Math.abs((to >> 3) - (G.selected >> 3)));
-        dd *= ((G.state && G.state.b[to]) || mv.epCap) ? 0.82 : (1 - 0.08 * far);
-        if (dd < bestD){ bestD = dd; best = to; }
+        var cap = ((G.state && G.state.b[to]) || mv.epCap) ? 1 : 0;
+        /* dot75 tie priority in the shared frame band: capture first,
+           then the farther destination (bottom edge of e4 = e4, never
+           e3), then exact square, then nearest centre */
+        var key = [cap, far >= 2 ? 1 : 0, exact ? 1 : 0, -dd];
+        var better = !bestKey;
+        if (bestKey){
+          for (var ki = 0; ki < 4; ki++){
+            if (key[ki] !== bestKey[ki]){ better = key[ki] > bestKey[ki]; break; }
+          }
+        }
+        if (better){ bestKey = key; best = to; }
       }
       return best;
     }
@@ -5378,12 +5396,16 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         if (quadHit >= 0) return quadHit;
         var planePt = new THREE.Vector3();
         if (raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), planePt)){
-          var bestPlane = -1, bestPlaneD = 1e9;
+          var bestPlane = -1, bestPlaneD = 1e9, bestPlaneScore = -1;
           for (var di3 = 0; di3 < G.selectedMoves.length; di3++){
-            var pp3 = sqToXZ(G.selectedMoves[di3].to);
+            var mv3 = G.selectedMoves[di3], pp3 = sqToXZ(mv3.to);
             var pdx = planePt.x - pp3.x, pdz = planePt.z - pp3.z;
-            if (Math.abs(pdx) <= 0.52 && Math.abs(pdz) <= 0.52 && pdx * pdx + pdz * pdz < bestPlaneD){
-              bestPlaneD = pdx * pdx + pdz * pdz; bestPlane = G.selectedMoves[di3].to;
+            if (Math.abs(pdx) > 0.52 || Math.abs(pdz) > 0.52) continue;
+            var far3 = Math.max(Math.abs((mv3.to & 7) - (G.selected & 7)), Math.abs((mv3.to >> 3) - (G.selected >> 3)));
+            var score3 = (((G.state && G.state.b[mv3.to]) || mv3.epCap) ? 2 : 0) + (far3 >= 2 ? 1 : 0); /* dot75 */
+            var pd3 = pdx * pdx + pdz * pdz;
+            if (score3 > bestPlaneScore || (score3 === bestPlaneScore && pd3 < bestPlaneD)){
+              bestPlaneScore = score3; bestPlaneD = pd3; bestPlane = mv3.to;
             }
           }
           if (bestPlane >= 0) return bestPlane;
@@ -5681,6 +5703,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     function hideModal(){ el("modalOverlay").classList.remove("open"); modalCb = null; }
     function doResign(){
       if (!G || G.over || G.busy) return;
+      clearHint(); refreshHighlights(); /* dot75: no stale hint after Resign */
       var side = G.state.turn;
       if (G.mode === "pvp"){
         showModal(T("resignTitle"), side === "w" ? T("resignAskW") : T("resignAskB"), T("accept"), function(yes){
@@ -6219,6 +6242,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     }
     function flipCamera(){
       if (!camera || !controls) return;
+      clearHint(); refreshHighlights(); /* dot75: no stale hint after Flip */
       viewSide = viewSide === "w" ? "b" : "w";
       /* Xoay tròn 180° — nguyên bàn cờ xoay luôn, từ quân trắng ra quân
          đen và ngược lại (Diên 3/12). The camera orbits half a turn around
