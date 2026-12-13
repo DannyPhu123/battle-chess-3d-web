@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v1.9</title><!-- dot61: Mong Thu web-test fixes, keep #22 AI plays for me -->
+    <title>Battle Chess 3D v2.0</title><!-- dot62: Mong Lan v1.9 real-test fixes, keep #22 AI plays for me -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -340,10 +340,21 @@
       body.land #panel{flex:0 1 380px;max-width:380px}
       body.land.panelHidden #panel{display:none!important}
       body.land.panelHidden #menuBtn{display:block}
+      /* dot62: panel children were flex-shrunk into thin strips (How to
+         Play / Tournament Prizes unreadable at 1920x959); keep natural
+         height and let the panel scroll. Normal word wrapping so labels
+         do not stick/break mid-word. Capture video: small 16:9 corner,
+         no black box. */
+      #panel>*{flex-shrink:0}
+      details.box summary{letter-spacing:.06em;white-space:normal;overflow-wrap:break-word}
+      button,select,summary{overflow-wrap:break-word}
+      #capVideoWrap{width:min(38%,340px);height:auto;aspect-ratio:16/9;background:transparent;overflow:hidden}
+      #capVideo{object-fit:cover;background:transparent}
+      #capVideoHint{display:none}
     </style>
   </head>
   <body>
-    <div id="loadingOverlay"><div class="spin"></div><div>Battle Chess 3D — Loading… / Đang tải…</div></div>
+    <div id="loadingOverlay"><div class="spin"></div><div>Battle Chess 3D v2.0 — Loading… / Đang tải…</div></div>
     <div id="app">
       <div id="menuBackdrop"></div>
 
@@ -442,21 +453,21 @@
               <option value="w" data-i="sideWhite">Trắng (đi trước)</option>
               <option value="b" data-i="sideBlack">Đen (đi sau)</option>
             </select>
-            <label class="flabel" for="diffSel" data-i="difficulty">Độ khó AI</label>
+            <div id="diffWrap"><label class="flabel" for="diffSel" data-i="difficulty">Độ khó AI</label>
             <select id="diffSel">
               <option value="1" data-i="diff1">Dễ</option>
               <option value="2" data-i="diff2" selected>Trung bình</option>
               <option value="3" data-i="diff3">Khó</option>
               <option value="4" data-i="diff4">Cao thủ</option>
-            </select>
-            <label class="flabel" for="depthSel" data-i="depth">Độ sâu tính toán của AI</label>
+            </select></div>
+            <div id="depthWrap"><label class="flabel" for="depthSel" data-i="depth">Độ sâu tính toán của AI</label>
             <select id="depthSel">
               <option value="0" data-i="depthAuto">Tự động theo độ khó</option>
               <option value="2">2</option>
               <option value="3">3</option>
               <option value="4">4</option>
               <option value="5">5</option>
-            </select>
+            </select></div>
             <label class="flabel" for="levelSel" data-i="tourLevel">Màn thi đấu</label>
             <select id="levelSel"></select>
             <div style="height:10px"></div>
@@ -602,7 +613,7 @@
         illegalThreeCheck:"Không được chiếu liên tiếp 3 lần bằng cùng một quân!",
         glError:"Không tạo được đồ họa 3D (WebGL) trên máy này — hãy đóng bớt tab/ứng dụng khác rồi tải lại trang. Các nút thiết lập vẫn dùng được.",
         glLost:"Đồ họa 3D vừa bị mất (điện thoại thiếu bộ nhớ đồ họa). Chạm vào đây để tải lại trang.",
-        creditsHTML:"<b>Thông tin trò chơi</b><br>Người phát triển: <b>Phú Trần Diên</b><br>Code: <b>Phú Trần Diên</b>, Muse, Gemini, Chat GPT<br>Đồ họa: Muse &nbsp;•&nbsp; Âm thanh: Muse &nbsp;•&nbsp; Hiệu ứng: Muse",
+        creditsHTML:"<b>Battle Chess 3D v2.0</b><br><b>Thông tin trò chơi</b><br>Người phát triển: <b>Phú Trần Diên</b><br>Code: <b>Phú Trần Diên</b>, Muse, Gemini, Chat GPT<br>Đồ họa: Muse &nbsp;•&nbsp; Âm thanh: Muse &nbsp;•&nbsp; Hiệu ứng: Muse",
         scrollThanks:"Cảm ơn bạn đã chơi Battle Chess 3D!",
         scrollLines:["Battle Chess 3D","Cờ vua chiến đấu 3D","Người phát triển: Phú Trần Diên","Code: Phú Trần Diên • Muse • Gemini • Chat GPT","Đồ họa: Muse","Âm thanh: Muse","Hiệu ứng: Muse","","Cảm ơn bạn đã chơi!","Chúc bạn nhiều ván cờ hay!"],
         guideHTML:"<b>Cách chơi:</b> chạm / nhấp vào một quân của bạn để chọn, các ô đến hợp lệ sẽ sáng lên, chạm ô đích để đi. Kéo chuột để xoay góc nhìn, lăn chuột để phóng to.<br><br><b>Luật chuẩn:</b> nhập thành, bắt tốt qua đường, phong cấp khi tốt tới hàng cuối. Hết nước đi mà không bị chiếu là hòa; hết quân không chiếu bí được là hòa; 50 nước không ăn quân / không đi tốt là hòa.<br><br><b>Lặp lại thế cờ 3 lần là hòa:</b> nếu cùng một thế cờ (cùng vị trí quân, cùng bên đi, cùng quyền nhập thành và cùng ô bắt tốt qua đường) xuất hiện lần thứ 3 thì ván hòa — luật cờ chuẩn. AI được chỉnh để đánh thật chứ không đi lặp cho hòa, chỉ chịu hòa lặp khi đang thua rõ.<br><br><b>Hoạt ảnh ăn quân:</b> khi một quân bị ăn, đoạn video trận đánh riêng của cặp quân đó chiếu đầy màn hình chính — chạm vào video để bỏ qua; cặp nào chưa có video thì dùng trận đánh 3D zoom sát, quân thua vẫn ngã xuống. Máy yếu thấy nặng thì bấm nút ⚔️ Hoạt ảnh ăn quân trên thanh công cụ để tắt — tắt thì quân bị ăn biến mất ngay, không video, không đánh, nhưng vẫn có tiếng ăn quân. Phong cấp cũng có video biến hình riêng.<br><br><b>Gợi ý:</b> gợi ý nước đi hay — ô đi và ô đến sáng màu xanh.<br><b>Hồi 1 nước:</b> lùi lại nước vừa đi. <b>Phát Lại:</b> xem lại toàn bộ ván cờ.<br><b>Xin thua / Xin hòa:</b> ở chế độ 2 người chơi, đối phương phải đồng ý mới có hiệu lực.<br><br><b>Giá trị quân:</b><table><tr><td>Tốt (Pawn)</td><td>1 điểm</td></tr><tr><td>Mã (Knight)</td><td>3 điểm</td></tr><tr><td>Tượng (Bishop)</td><td>3 điểm</td></tr><tr><td>Xe (Rook)</td><td>5 điểm</td></tr><tr><td>Hậu (Queen)</td><td>9 điểm</td></tr><tr><td>Vua (King)</td><td>Vô giá — mất Vua là thua</td></tr></table><b>Thi đấu:</b> 10 màn, độ khó tăng dần, mỗi màn có thưởng tiền mặt, màn 10 thưởng 10.000.000 đô la và cúp vàng. Tiến trình được lưu tự động.<br><br><b>Quân cờ là người thật như game gốc:</b> mọi quân đều có hai chân, hai tay và khuôn mặt như nhân vật phim hoạt hình 3D; khi di chuyển, quân đi bộ bằng hai chân thật sự, còn ngựa của Mã thì phi nước kiệu. Các quân Vua, Hậu, Tượng được làm theo đúng ảnh mẫu hoàng gia: <b>Vua Trắng</b> râu tóc bạc trắng, áo choàng vàng nhạt chấm đen, vương miện vàng nạm đá xanh, cầm quyền trượng vàng có quả cầu xanh; <b>Vua Đen</b> da ngăm, râu bạc, áo lễ đen viền vàng đính đá xanh, khoác áo choàng nhung tím đen viền vàng lót lông trắng, cùng vương miện và quyền trượng vàng đá xanh. Khi ăn quân, vua dùng cả hai tay giơ quyền trượng cắm mạnh xuống đất, gọi phép thuật làm mặt đất rung chuyển, hất ngã quân địch. <b>Hậu Trắng</b> mặc váy trắng viền vàng, áo choàng vàng nhạt, vương miện vàng đá xanh, cầm quyền trượng vàng; <b>Hậu Đen</b> da ngăm, mặc váy đen viền vàng đính đá xanh, áo choàng nhung tím đen lót lông trắng, cùng vương miện và quyền trượng vàng đá xanh. Khi ăn quân, Hậu như phù thủy giơ quyền trượng triệu hồi quỷ dữ từ vòng lửa trồi lên đánh đối thủ, và vương miện của nàng văng ra khi nàng ngã xuống. <b>Tượng Đen</b> là giám mục da ngăm râu bạc, áo lễ đen viền vàng đính đá xanh, mũ mitre kem vàng đính đá xanh, áo choàng nhung tím đen viền vàng lót lông trắng, đeo thánh giá vàng lớn đính đá xanh, cầm gậy mục tử vàng — khi ăn quân thì giơ gậy bắn quả cầu pháp thuật phát sáng; <b>Tượng Trắng</b> là giám mục râu bạc, mũ mitre trắng vàng đính đá xanh, áo lễ trắng viền vàng thêu vàng đính đá xanh, áo choàng vàng nhạt chấm đen viền vàng, đeo thánh giá vàng lớn đính đá xanh trước ngực, cầm gậy mục tử bằng vàng có đá xanh ở đầu cong — khi ăn quân cũng giơ gậy bắn quả cầu pháp thuật phát sáng. <b>Xe Trắng</b> là vị tướng trẻ tóc nâu mặc giáp bạc chạm vàng đính đá xanh, ngực có hình sư tử vàng đội vương miện, khoác áo choàng vàng nhạt viền vàng, hai tay vác trên vai khẩu pháo lớn trang trí bạc-vàng có hình sư tử vàng, đứng trên tháp pháo đài đá sáng có khiên sư tử vàng; <b>Xe Đen</b> là vị tướng trẻ da ngăm mặc giáp đen bóng chạm vàng, ngực, vai và đầu gối đều có hoa huệ vàng, đính đá xanh và đá tím, khoác áo choàng tím đen viền vàng, vác khẩu pháo lớn đen-vàng có hoa huệ vàng và đá xanh/tím, đứng trên tháp pháo đài đá tối có cờ xanh hoa huệ vàng. Khi di chuyển, Xe đi bộ bằng hai chân; khi ăn quân thì giơ nòng pháo lên bắn một phát nổ tung kèm tiếng nổ, hất bay đối thủ. Khi Vua nhập thành (gần hay xa, của bạn hay của máy), sẽ có tiếng cổng thành riêng và chữ lớn NHẬP THÀNH! hiện giữa màn hình. <b>Mã Trắng</b> là hiệp sĩ trẻ tóc nâu mặc giáp bạc chạm vàng, ngực có hình sư tử vàng, tay cầm chùy vàng nạm đá, cưỡi ngựa trắng bờm dài đang chồm lên, ngựa mặc yên giáp bạc viền vàng có hình sư tử vàng bên dưới vương miện vàng; <b>Mã Đen</b> là hiệp sĩ da ngăm mặc giáp đen chạm vàng, ngực có hoa huệ vàng, tay cầm chùy đen-vàng nạm đá xanh và đá tím, cưỡi ngựa đen bờm đen đang chồm lên, ngựa mặc yên giáp đen viền vàng có hoa huệ vàng và đá xanh/tím. Khi di chuyển ngựa phi nước kiệu như ngựa thật, có tiếng hí, kỵ sĩ nhảy theo ngựa; khi ăn quân thì phi tới vung chùy giáng xuống. <b>Tốt Trắng</b> là lính bộ binh mặc giáp bạc chạm vàng đính đá xanh, mũ sắt có chùm lông trắng cao, tay phải cầm kiếm dài, tay trái mang khiên lớn có hình sư tử vàng; <b>Tốt Đen</b> là lính bộ binh da ngăm mặc giáp đen bóng chạm vàng đính đá xanh và đá tím, mũ sắt có chùm lông xanh dương cao, tay phải cầm kiếm dài, tay trái mang khiên đen lớn viền vàng có hình hoa huệ vàng bên dưới vương miện vàng. Mỗi cặp ăn quân là một trận đánh khác nhau: tốt ăn tốt thì đấu gươm khiên hai hiệp, tốt ăn xe phải chém ba nhát vị tướng mới ngã… Và mỗi loại quân khi chết có một tiếng riêng: tốt kêu thét rồi ngã, ngựa hí dài thảm thiết, tượng rung chuông trầm, tướng xe gầm lên với tiếng pháo đổ loảng xoảng, hậu thét dài, vua gầm trầm với tiếng vương miện rơi leng keng. Khi chiếu bí, vua thua sẽ loạng choạng, văng vương miện rồi ngã xuống đất y như thật. xuống đất y như thật.riêng cho từng cặp quân.<br><br><b>Kéo quân / góc nhìn:</b> chạm giữ một quân của bạn rồi kéo tới ô đích để đi — kéo trên ô trống thì xoay góc nhìn như cũ. Bấm nút 🎥 Góc chuẩn hoặc chạm đúp vào một ô trống để đưa camera về góc chuẩn, không bao giờ kẹt góc xoay ngang nữa.<br><br><b>Gợi ý:</b> nút 💡 Gợi Ý chỉ gợi ý nước đi hợp lệ của lượt bạn, tính lại từ thế cờ hiện tại mỗi lần bấm.<br><br><b>Video bắt quân:</b> mỗi cảnh phát tối đa 8 giây rồi tự thoát, chạm để thoát sớm; ăn quân liên tiếp thì cảnh sau bỏ qua để bàn cờ không bị khóa lâu."
@@ -656,10 +667,10 @@
         illegalThreeCheck:"The same piece may not give check 3 times in a row!",
         glError:"3D graphics (WebGL) could not start on this device — close other tabs/apps and reload the page. The setup controls still work.",
         glLost:"The 3D view was lost (the phone ran out of graphics memory). Tap here to reload the page.",
-        creditsHTML:"<b>Game information</b><br>Developer: <b>Tran Dien Phu</b><br>Code: <b>Tran Dien Phu</b>, Muse, Gemini, Chat GPT<br>Graphics: Muse &nbsp;•&nbsp; Sound: Muse &nbsp;•&nbsp; Effects: Muse",
+        creditsHTML:"<b>Battle Chess 3D v2.0</b><br><b>Game information</b><br>Developer: <b>Tran Dien Phu</b><br>Code: <b>Tran Dien Phu</b>, Muse, Gemini, Chat GPT<br>Graphics: Muse &nbsp;•&nbsp; Sound: Muse &nbsp;•&nbsp; Effects: Muse",
         scrollThanks:"Thank you for playing Battle Chess 3D!",
         scrollLines:["Battle Chess 3D","3D Battle Chess","Developer: Tran Dien Phu","Code: Tran Dien Phu • Muse • Gemini • Chat GPT","Graphics: Muse","Sound: Muse","Effects: Muse","","Thank you for playing!","May all your games be great ones!"],
-        guideHTML:"<b>How to play:</b> tap / click one of your pieces to select it; legal target squares light up; tap the target square to move. Drag to orbit the camera, scroll to zoom.<br><br><b>Standard rules:</b> castling, en passant, promotion on the last rank. Stalemate is a draw; too little material to checkmate is a draw; the 50-move rule is a draw; threefold repetition is a draw.<br><br><b>Threefold repetition:</b> if the same position (same pieces, same side to move, same castling rights and same en passant square) appears for the third time, the game is a draw — the standard chess rule. The AI is tuned to fight rather than shuffle: it avoids repeating a position when it has a real move to play, and only takes the repetition draw when it is clearly losing.<br><br><b>Capture animation:</b> when a piece is captured, that pair's own fight video plays full-frame on the main game screen — tap the video to skip it; a pair with no video yet uses the close-up 3D fight instead, and the loser still falls. If it runs heavy on a weak device, tap the ⚔️ Capture animation button in the top bar to turn it off — off means the captured piece vanishes at once, no video and no fight, but the capture sounds still play. Pawn promotion has its own transformation video too.<br><br><b>Hint:</b> suggests a strong move — from/to squares glow green.<br><b>Undo:</b> take back the last move. <b>Replay:</b> step through the whole game.<br><b>Resign / Draw:</b> in 2-player mode the opponent must agree.<br><br><b>Piece values:</b><table><tr><td>Pawn</td><td>1 point</td></tr><tr><td>Knight</td><td>3 points</td></tr><tr><td>Bishop</td><td>3 points</td></tr><tr><td>Rook</td><td>5 points</td></tr><tr><td>Queen</td><td>9 points</td></tr><tr><td>King</td><td>Priceless — lose the King, lose the game</td></tr></table><b>Tournament:</b> 10 levels of rising difficulty, cash prizes every level, level 10 pays $10,000,000 plus the gold cup. Progress saves automatically.<br><br><b>The pieces are real people, like the original game:</b> every piece has two legs, two arms and a face like a 3D animated-film character; when they move they really walk on two legs, and the Knight's horse gallops. The Kings, Queens and the black Bishop follow the royal reference portraits: the <b>White King</b> has white hair and beard, a white cape with black ermine spots, a jeweled gold crown and a drawn sword — a silver blade like Excalibur with a blue gem in the pommel — and a golden lion emblem on his chest and another on the back of his cape, so he reads from behind; the <b>Black King</b> is dark-skinned with a white beard, wearing a black robe with gold trim and blue gems and a black cape with gold trim and white fur, with the same jeweled crown and a shiny black-metal French sword, and a golden fleur-de-lis emblem on his chest and another on the back of his cape. To capture, the king grips the sword with both hands and slams it into the ground, calling down magic that shakes the earth and hurls the enemy down. The <b>White Queen</b> wears an ivory gown with gold embroidery, a white cape with a small gold crown on its back, a jeweled gold crown and a gold sceptre; the <b>Black Queen</b> is dark-skinned, in a black gown with gold trim and blue gems and a black cape lined with white fur and a small gold crown on its back, and the same jeweled crown and sceptre. She captures like a witch: she raises her sceptre and summons a demon up through a ring of fire to maul her victim, and her crown flies off when she falls. The <b>Black Bishop</b> is a dark-skinned, white-bearded bishop with a black robe with gold trim and blue gems, a cream-and-gold mitre set with a blue gem, a black velvet cope with gold trim and white fur, a great gold cross with blue gems, a gold cross on the back of his cope, and a golden crozier that shoots a glowing magic orb to capture; the <b>White Bishop</b> is a silver-bearded bishop with a white-and-gold mitre set with blue gems, a white alb with gold trim and gold embroidery set with blue gems, a white cape with black ermine spots and gold trim, a great gold cross with blue gems on his chest, a gold cross on the back of his cope, and a golden crozier with a blue gem in its curl that shoots a glowing magic orb to capture. The <b>White Rook</b> is a young brown-haired general in silver armour chased with gold and set with blue gems, a crowned golden lion on his breast, a white cape with gold trim, and a great silver-and-gold cannon bearing a golden lion carried across his shoulders, standing on a pale castle turret with a lion shield; the <b>Black Rook</b> is a dark-skinned young general in glossy black armour chased with gold, golden fleurs-de-lis on his breast, shoulders and knees, set with blue and purple gems, a black cape with gold trim, and a great black-and-gold cannon bearing a golden fleur-de-lis and blue/purple gems, standing on a dark castle turret with blue fleur-de-lis banners. A rook never walks: to move, he fires his cannon at the destination square and appears there in the smoke; to capture he raises the cannon barrel and fires one huge exploding shot that blasts the victim away. When a king castles (kingside or queenside, yours or the AI's), a castle-gate sound plays and big CASTLING! text flashes centre-stage. The <b>White Knight</b> is a young brown-haired paladin in silver armour chased with gold, a golden lion on his breast and a jeweled golden mace in his raised hand, riding a rearing white horse with a long white mane and silver barding trimmed with gold bearing a golden lion beneath a gold crown; the <b>Black Knight</b> is a dark-skinned youth in black armour chased with gold, a golden fleur-de-lis on his breast and a black-and-gold mace set with blue and purple gems, riding a rearing black horse with a black mane and black barding trimmed with gold bearing a golden fleur-de-lis and blue/purple gems. The horse truly gallops as it moves, with a neigh, the rider bouncing with it, and charges in swinging the mace down to capture. The <b>White Pawn</b> is a foot-soldier in silver armour worked with gold and blue gems, a helmet with a tall white plume, a long sword in his right hand and a great shield bearing a golden lion on his left arm; the <b>Black Pawn</b> is a dark-skinned foot-soldier in glossy black armour chased with gold and set with blue and purple gems, a helmet with a tall blue plume, a long sword in his right hand and a great black shield with a gold rim bearing a golden fleur-de-lis beneath a gold crown on his left arm. Every capture is a different fight for each attacker × victim pair: pawn vs pawn is a two-exchange sword-and-shield duel, a pawn needs three chops to bring the cannon general down… And every piece type dies with its own sound: the pawn cries out, the horse gives a long dying whinny, the bishop tolls a deep bell, the general roars as his cannon clatters down, the queen screams, and the king groans as his crown rings on the ground. At checkmate the losing king staggers, loses his crown and crashes to the ground, just like a real fall.<br><br><b>Drag &amp; camera:</b> press and drag one of your pieces to its target square to move — dragging an empty square still orbits the camera. Tap the 🎥 Reset view button or double-tap an empty square to return the camera to the standard angle, so you can never get stuck sideways again.<br><br><b>Hint:</b> the 💡 Hint button only suggests a legal move for your turn, freshly computed from the current position every time you tap it.<br><br><b>Capture video:</b> each clip plays at most 8 seconds then closes on its own; tap to exit early. On back-to-back captures the next clip is skipped so the board is never locked for long."
+        guideHTML:"<b>How to play:</b> tap / click one of your pieces to select it; legal target squares light up; tap the target square to move. Drag to orbit the camera, scroll to zoom.<br><br><b>Standard rules:</b> castling, en passant, promotion on the last rank. Stalemate is a draw; too little material to checkmate is a draw; the 50-move rule is a draw; threefold repetition is a draw.<br><br><b>Threefold repetition:</b> if the same position (same pieces, same side to move, same castling rights and same en passant square) appears for the third time, the game is a draw — the standard chess rule. The AI is tuned to fight rather than shuffle: it avoids repeating a position when it has a real move to play, and only takes the repetition draw when it is clearly losing.<br><br><b>Capture animation:</b> when a piece is captured, that pair's own fight video plays full-frame on the main game screen — tap the video to skip it; a pair with no video yet uses the close-up 3D fight instead, and the loser still falls. If it runs heavy on a weak device, tap the ⚔️ Capture animation button in the top bar to turn it off — off means the captured piece vanishes at once, no video and no fight, but the capture sounds still play. Pawn promotion has its own transformation video too.<br><br><b>Hint:</b> suggests a strong move — from/to squares glow green.<br><b>Undo:</b> take back the last move. <b>Replay:</b> step through the whole game.<br><b>Resign / Draw:</b> resigning loses at once; a draw offer in 2-player mode needs the opponent to agree.<br><br><b>Piece values:</b><table><tr><td>Pawn</td><td>1 point</td></tr><tr><td>Knight</td><td>3 points</td></tr><tr><td>Bishop</td><td>3 points</td></tr><tr><td>Rook</td><td>5 points</td></tr><tr><td>Queen</td><td>9 points</td></tr><tr><td>King</td><td>Priceless — lose the King, lose the game</td></tr></table><b>Tournament:</b> 10 levels of rising difficulty, cash prizes every level, level 10 pays $10,000,000 plus the gold cup. Progress saves automatically.<br><br><b>The pieces are real people, like the original game:</b> every piece has two legs, two arms and a face like a 3D animated-film character; when they move they really walk on two legs, and the Knight's horse gallops. The Kings, Queens and the black Bishop follow the royal reference portraits: the <b>White King</b> has white hair and beard, a white cape with black ermine spots, a jeweled gold crown and a drawn sword — a silver blade like Excalibur with a blue gem in the pommel — and a golden lion emblem on his chest and another on the back of his cape, so he reads from behind; the <b>Black King</b> is dark-skinned with a white beard, wearing a black robe with gold trim and blue gems and a black cape with gold trim and white fur, with the same jeweled crown and a shiny black-metal French sword, and a golden fleur-de-lis emblem on his chest and another on the back of his cape. To capture, the king grips the sword with both hands and slams it into the ground, calling down magic that shakes the earth and hurls the enemy down. The <b>White Queen</b> wears an ivory gown with gold embroidery, a white cape with a small gold crown on its back, a jeweled gold crown and a gold sceptre; the <b>Black Queen</b> is dark-skinned, in a black gown with gold trim and blue gems and a black cape lined with white fur and a small gold crown on its back, and the same jeweled crown and sceptre. She captures like a witch: she raises her sceptre and summons a demon up through a ring of fire to maul her victim, and her crown flies off when she falls. The <b>Black Bishop</b> is a dark-skinned, white-bearded bishop with a black robe with gold trim and blue gems, a cream-and-gold mitre set with a blue gem, a black velvet cope with gold trim and white fur, a great gold cross with blue gems, a gold cross on the back of his cope, and a golden crozier that shoots a glowing magic orb to capture; the <b>White Bishop</b> is a silver-bearded bishop with a white-and-gold mitre set with blue gems, a white alb with gold trim and gold embroidery set with blue gems, a white cape with black ermine spots and gold trim, a great gold cross with blue gems on his chest, a gold cross on the back of his cope, and a golden crozier with a blue gem in its curl that shoots a glowing magic orb to capture. The <b>White Rook</b> is a young brown-haired general in silver armour chased with gold and set with blue gems, a crowned golden lion on his breast, a white cape with gold trim, and a great silver-and-gold cannon bearing a golden lion carried across his shoulders, standing on a pale castle turret with a lion shield; the <b>Black Rook</b> is a dark-skinned young general in glossy black armour chased with gold, golden fleurs-de-lis on his breast, shoulders and knees, set with blue and purple gems, a black cape with gold trim, and a great black-and-gold cannon bearing a golden fleur-de-lis and blue/purple gems, standing on a dark castle turret with blue fleur-de-lis banners. A rook never walks: to move, he fires his cannon at the destination square and appears there in the smoke; to capture he raises the cannon barrel and fires one huge exploding shot that blasts the victim away. When a king castles (kingside or queenside, yours or the AI's), a castle-gate sound plays and big CASTLING! text flashes centre-stage. The <b>White Knight</b> is a young brown-haired paladin in silver armour chased with gold, a golden lion on his breast and a jeweled golden mace in his raised hand, riding a rearing white horse with a long white mane and silver barding trimmed with gold bearing a golden lion beneath a gold crown; the <b>Black Knight</b> is a dark-skinned youth in black armour chased with gold, a golden fleur-de-lis on his breast and a black-and-gold mace set with blue and purple gems, riding a rearing black horse with a black mane and black barding trimmed with gold bearing a golden fleur-de-lis and blue/purple gems. The horse truly gallops as it moves, with a neigh, the rider bouncing with it, and charges in swinging the mace down to capture. The <b>White Pawn</b> is a foot-soldier in silver armour worked with gold and blue gems, a helmet with a tall white plume, a long sword in his right hand and a great shield bearing a golden lion on his left arm; the <b>Black Pawn</b> is a dark-skinned foot-soldier in glossy black armour chased with gold and set with blue and purple gems, a helmet with a tall blue plume, a long sword in his right hand and a great black shield with a gold rim bearing a golden fleur-de-lis beneath a gold crown on his left arm. Every capture is a different fight for each attacker × victim pair: pawn vs pawn is a two-exchange sword-and-shield duel, a pawn needs three chops to bring the cannon general down… And every piece type dies with its own sound: the pawn cries out, the horse gives a long dying whinny, the bishop tolls a deep bell, the general roars as his cannon clatters down, the queen screams, and the king groans as his crown rings on the ground. At checkmate the losing king staggers, loses his crown and crashes to the ground, just like a real fall.<br><br><b>Drag &amp; camera:</b> press and drag one of your pieces to its target square to move — dragging an empty square still orbits the camera. Tap the 🎥 Reset view button or double-tap an empty square to return the camera to the standard angle, so you can never get stuck sideways again.<br><br><b>Hint:</b> the 💡 Hint button only suggests a legal move for your turn, freshly computed from the current position every time you tap it.<br><br><b>Capture video:</b> each clip plays at most 8 seconds then closes on its own; tap to exit early. On back-to-back captures the next clip is skipped so the board is never locked for long."
       }
     };
     var LANG = "vi";
@@ -819,9 +830,10 @@
        for 16s. Promotion and checkmate clips are NOT skipped (they go
        through a different path and never set this timestamp). */
     var lastCapVideoEndAt = 0;
-    function shouldSkipCapVideo(){ return (Date.now() - lastCapVideoEndAt) < 2000; }
-    var capVideoCtl = null; /* đợt 44: pause/resume hooks of the clip now playing/loading */
+    function shouldSkipCapVideo(){ return capVideoPlaying || (Date.now() - lastCapVideoEndAt) < 2000; }
+    var capVideoCtl = null; var capVideoPlaying = false; /* dot62: corner clip must not lock buttons */ /* đợt 44: pause/resume hooks of the clip now playing/loading */
     function playCapVideo(url, done, onAudio){
+      capVideoPlaying = true;
       var wrap = el("capVideoWrap"), vid = el("capVideo");
       if (!wrap || !vid){ if (done) done(false); return; }
       var finished = false;
@@ -846,6 +858,7 @@
       var hardTimer = setTimeout(function(){ if (!finished) finish(false); }, 9000);
       function finish(ok){
         if (finished) return; finished = true;
+        capVideoPlaying = false;
         capVideoCtl = null;
         if (capVideoTimer){ clearTimeout(capVideoTimer); capVideoTimer = null; }
         if (loadTimer){ clearTimeout(loadTimer); loadTimer = null; }
@@ -2516,11 +2529,11 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       var M = {
         skin:  stdMat(W ? 0xf4c491 : 0xeab98d, 0.62, 0),
         eye:   stdMat(0x1c1310, 0.35, 0),
-        cloth: stdMat(W ? 0xe7dcc0 : 0x4a4658, 0.78, 0),          /* tunic / robe */
-        accent:stdMat(W ? 0xffffff : 0x2e2e38, 0.62, 0.05),        /* cape / sash: WHITE vs BLACK (Diên 27/11: plain white/black cloaks, no pale yellow / dark navy — the old colours confused the eye in play) */
+        cloth: stdMat(W ? 0xe7dcc0 : 0x5d5870, 0.78, 0),          /* tunic / robe */
+        accent:stdMat(W ? 0xffffff : 0x454552, 0.62, 0.05),        /* cape / sash: WHITE vs BLACK (Diên 27/11: plain white/black cloaks, no pale yellow / dark navy — the old colours confused the eye in play) */
         dress: stdMat(W ? 0x7d9fd6 : 0x571e38, 0.55, 0.08),        /* queen gown: sky blue vs wine */
         dress2:stdMat(W ? 0x2f5da8 : 0x2a0f22, 0.6, 0.05),
-        armor: stdMat(W ? 0xc9cedb : 0x5d677c, 0.3, 0.9),          /* polished vs dark steel */
+        armor: stdMat(W ? 0xc9cedb : 0x76839c, 0.3, 0.9),          /* polished vs dark steel */
         steel: stdMat(0xd9dde6, 0.22, 0.95),
         stone: stdMat(W ? 0xb3ab9c : 0x5b5a63, 0.9, 0),
         stone2:stdMat(W ? 0x8f8778 : 0x55535e, 0.92, 0),
@@ -2703,8 +2716,8 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
            left arm. He walks on two legs like every pawn ---- */
         var skinBk = stdMat(0x6e4530, 0.58, 0);            /* dark skin, like the black bishop & king */
         var Mk = Object.assign({}, M, { skin: skinBk });
-        var blackP = stdMat(0x17181d, 0.22, 0.85);         /* glossy black plate */
-        var blackDkP = stdMat(0x23242b, 0.35, 0.8);        /* shaded black plate */
+        var blackP = stdMat(0x2c2f3a, 0.22, 0.85);         /* glossy black plate */
+        var blackDkP = stdMat(0x3a3d4a, 0.35, 0.8);        /* shaded black plate */
         var goldDkBk = stdMat(0xc9962e, 0.45, 0.85);       /* deep gold */
         var gemBlueBk = stdMat(0x2456c8, 0.25, 0.1, 0x0a2a8f, 0.8);
         var gemPurpBk = stdMat(0x8b2fc9, 0.25, 0.1, 0x4a0d8f, 0.8);
@@ -2826,15 +2839,15 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         var Wr = color === "w";
         var skinR = Wr ? M.skin : stdMat(0x6e4530, 0.58, 0);          /* the black general's dark skin */
         var Mr = Object.assign({}, M, { skin: skinR });
-        var plateR = stdMat(Wr ? 0xd7dce6 : 0x17181d, Wr ? 0.25 : 0.22, Wr ? 0.95 : 0.85);   /* silver vs glossy black plate */
-        var plateDkR = stdMat(Wr ? 0x9aa2b2 : 0x23242b, 0.38, 0.85);
+        var plateR = stdMat(Wr ? 0xd7dce6 : 0x2c2f3a, Wr ? 0.25 : 0.22, Wr ? 0.95 : 0.85);   /* silver vs glossy black plate */
+        var plateDkR = stdMat(Wr ? 0x9aa2b2 : 0x3a3d4a, 0.38, 0.85);
         var goldDkR = stdMat(0xc9962e, 0.45, 0.85);
         var gemAR = stdMat(0x2456c8, 0.25, 0.1, 0x0a2a8f, 0.8);              /* blue gems, both rooks */
         var gemBR = Wr ? gemAR : stdMat(0x8b2fc9, 0.25, 0.1, 0x4a0d8f, 0.8); /* purple gems for Black */
-        var capeR = stdMat(Wr ? 0xffffff : 0x0f0f12, 0.85, 0, Wr ? 0xffffff : 0, Wr ? 0.3 : 0); /* WHITE cape (White) vs BLACK cape (Black) — Diên 28/11: white cape is self-lit (emissive 0.3) so it still reads white from behind in the dark scene; black cape stays unlit */
+        var capeR = stdMat(Wr ? 0xffffff : 0x23232c, 0.85, 0, Wr ? 0xffffff : 0, Wr ? 0.3 : 0); /* WHITE cape (White) vs BLACK cape (Black) — Diên 28/11: white cape is self-lit (emissive 0.3) so it still reads white from behind in the dark scene; black cape stays unlit */
         var hairR = stdMat(Wr ? 0x5f3d22 : 0x14100e, 0.7, 0);                /* brown hair vs black hair */
         var stoneR = stdMat(Wr ? 0xb3ab9c : 0x3d3c44, 0.9, 0);               /* pale turret stone vs dark */
-        var stoneDkR = stdMat(Wr ? 0x8f8778 : 0x23242b, 0.92, 0);
+        var stoneDkR = stdMat(Wr ? 0x8f8778 : 0x3a3d4a, 0.92, 0);
         var bannerR = stdMat(Wr ? 0xf2ead8 : 0x24439f, 0.6, 0.05);           /* ivory shield face vs blue banner */
         /* the side emblem: a golden lion rampant (White) / a golden fleur-de-lis (Black) */
         var makeEmblemR = function(s){
@@ -3007,12 +3020,12 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         var Wn = color === "w";
         var skinN = Wn ? M.skin : stdMat(0x6e4530, 0.58, 0);            /* dark skin for the black knight */
         var Mn = Object.assign({}, M, { skin: skinN });
-        var plateN = stdMat(Wn ? 0xd7dce6 : 0x17181d, Wn ? 0.25 : 0.22, Wn ? 0.95 : 0.85);   /* silver vs glossy black plate */
-        var plateDkN = stdMat(Wn ? 0x9aa2b2 : 0x23242b, 0.38, 0.85);
+        var plateN = stdMat(Wn ? 0xd7dce6 : 0x2c2f3a, Wn ? 0.25 : 0.22, Wn ? 0.95 : 0.85);   /* silver vs glossy black plate */
+        var plateDkN = stdMat(Wn ? 0x9aa2b2 : 0x3a3d4a, 0.38, 0.85);
         var goldDkN = stdMat(0xc9962e, 0.45, 0.85);
         var gemAN = stdMat(Wn ? 0xdfe9ff : 0x2456c8, 0.2, 0.1, Wn ? 0x8fb4ff : 0x0a2a8f, 0.7);   /* clear crystal vs blue gem */
         var gemBN = stdMat(Wn ? 0x2456c8 : 0x8b2fc9, 0.25, 0.1, Wn ? 0x0a2a8f : 0x4a0d8f, 0.8);   /* blue vs purple gem */
-        var coatN = stdMat(Wn ? 0xefe9dd : 0x17171b, 0.6, 0.05);        /* the horse: white vs black */
+        var coatN = stdMat(Wn ? 0xefe9dd : 0x2a2a33, 0.6, 0.05);        /* the horse: white vs black */
         var maneN = stdMat(Wn ? 0xf7f2e6 : 0x0c0c0e, 0.92, 0);           /* long white mane & tail vs black */
         var hairN = stdMat(Wn ? 0x5f3d22 : 0x14100e, 0.7, 0);            /* brown hair vs black hair */
         /* a golden lion rampant (White) / a golden fleur-de-lis (Black), reused on the
@@ -3173,9 +3186,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
              crozier and a great gold cross with blue gems ---- */
           var skinBb = stdMat(0x6e4530, 0.58, 0);
           var Mb = Object.assign({}, M, { skin: skinBb });
-          var albB = stdMat(0x1b1b22, 0.55, 0.05);          /* black robe — the black bishop wears black, never white */
+          var albB = stdMat(0x2e2e3a, 0.55, 0.05);          /* black robe — the black bishop wears black, never white */
           var mitreMatB = stdMat(0xf2ead8, 0.55, 0.05);     /* the mitre stays cream-and-gold, like the portrait */
-          var copeB = stdMat(0x0f0f12, 0.62, 0.05);         /* BLACK velvet cope — Diên 28/11 */
+          var copeB = stdMat(0x23232c, 0.62, 0.05);         /* BLACK velvet cope — Diên 28/11 */
           var furB = stdMat(0xf5f0e6, 0.95, 0);
           var gemBlueB = stdMat(0x2456c8, 0.25, 0.1, 0x0a2a8f, 0.8);
           var beardBb = stdMat(0xd8d2c6, 0.85, 0);
@@ -3313,9 +3326,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
            white fur. Both wear a jeweled gold crown and hold a gold sceptre topped
            with a blue orb ---- */
         var Wq = color === "w";
-        var dressQ = stdMat(Wq ? 0xf2ead8 : 0x1b1b22, 0.55, 0.05);   /* ivory gown vs BLACK gown — the black queen wears black, never white */
-        var panelQ = stdMat(Wq ? 0xe7d9b8 : 0x2b2b34, 0.55, 0.05);   /* embroidered front panel: pale gold vs dark charcoal-black */
-        var velvetQ = stdMat(0x0f0f12, 0.62, 0.05);                  /* BLACK velvet for the black queen's cape — Diên 28/11 */
+        var dressQ = stdMat(Wq ? 0xf2ead8 : 0x2e2e3a, 0.55, 0.05);   /* ivory gown vs BLACK gown — the black queen wears black, never white */
+        var panelQ = stdMat(Wq ? 0xe7d9b8 : 0x40404e, 0.55, 0.05);   /* embroidered front panel: pale gold vs dark charcoal-black */
+        var velvetQ = stdMat(0x23232c, 0.62, 0.05);                  /* BLACK velvet for the black queen's cape — Diên 28/11 */
         var capePaleQ = stdMat(0xffffff, 0.9, 0, 0xffffff, 0.3);                    /* WHITE cape for the white queen, self-lit so it reads white from behind — Diên 28/11 */
         var furQ = stdMat(0xf5f0e6, 0.95, 0);
         var spotQ = stdMat(0x1c1a17, 0.9, 0);
@@ -3413,8 +3426,8 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
            (King of France) and a shiny black-metal French sword in his right hand.
            Both wear a jeweled gold crown ---- */
         var W = color === "w";
-        var robeK = stdMat(W ? 0xf2ead8 : 0x1b1b22, 0.55, 0.05);      /* cream robe (White) vs BLACK robe (Black) — the black king wears black, never white */
-        var capeK = stdMat(W ? 0xffffff : 0x0f0f12, 0.68, 0.05, W ? 0xffffff : 0, W ? 0.3 : 0); /* WHITE cape (White) vs BLACK cape (Black) — Diên 28/11: white cape is self-lit (emissive 0.3) so it still reads white from behind in the dark scene; black cape stays unlit */
+        var robeK = stdMat(W ? 0xf2ead8 : 0x2e2e3a, 0.55, 0.05);      /* cream robe (White) vs BLACK robe (Black) — the black king wears black, never white */
+        var capeK = stdMat(W ? 0xffffff : 0x23232c, 0.68, 0.05, W ? 0xffffff : 0, W ? 0.3 : 0); /* WHITE cape (White) vs BLACK cape (Black) — Diên 28/11: white cape is self-lit (emissive 0.3) so it still reads white from behind in the dark scene; black cape stays unlit */
         var furK = stdMat(0xf5f0e6, 0.95, 0);                          /* white fur trim on both */
         var spotK = stdMat(0x1c1a17, 0.9, 0);
         var gemBlue = stdMat(0x2456c8, 0.25, 0.1, 0x0a2a8f, 0.8);
@@ -3539,7 +3552,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       var hitP = new THREE.Mesh(HIT_GEO, HIT_MAT);
       hitP.position.y = 1.0; hitP.visible = false;
       g.add(hitP); g.hitProxy = hitP;
-      g.scale.set(0.86, 0.86, 0.86); /* dot61: pieces overflowed their square */
+      g.scale.set(0.78, 0.78, 0.78); /* dot61: pieces overflowed their square */
       return g;
     }
 
@@ -3569,7 +3582,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 1.18;
       stage.insertBefore(renderer.domElement, stage.firstChild);
       /* iOS kills the WebGL context when the tab runs out of graphics memory;
          surface that with a tap-to-reload message instead of a silent freeze */
@@ -3638,14 +3651,14 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       for (var d = 0; d < 32; d++){
         var dot = new THREE.Mesh(new THREE.CircleGeometry(0.19, 20),
           new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.9, depthWrite: false, depthTest:false }));
-        dot.rotation.x = -Math.PI / 2; dot.visible = false; dot.renderOrder = 3; scene.add(dot); hl.dots.push(dot);
+        dot.rotation.x = -Math.PI / 2; dot.visible = false; dot.renderOrder = 10; scene.add(dot); hl.dots.push(dot);
         /* đợt 49: same foot-clearing radii as selRing (0.46 clears the
            widest foot, 0.44) — the old 0.36–0.46 ring was swallowed by the
            victim's base too, so the red capture ring also read as "on the
            body" instead of at the foot. */
         var ring = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.55, 28),
-          new THREE.MeshBasicMaterial({ color: 0xff5040, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
-        ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 3; scene.add(ring);
+          new THREE.MeshBasicMaterial({ color: 0xff5040, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 10; scene.add(ring);
         if (!hl.rings) hl.rings = []; hl.rings.push(ring);
       }
       /* green ring around the selected piece (like the reference game) —
@@ -3658,10 +3671,10 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
          Inner 0.46 clears the widest foot (0.44), so the whole ring lies
          flat on the board just outside the foot. */
       hl.selRing = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.55, 28),
-        new THREE.MeshBasicMaterial({ color: 0x2fd35a, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
-      hl.selRing.rotation.x = -Math.PI / 2; hl.selRing.visible = false; hl.selRing.renderOrder = 3; scene.add(hl.selRing);
+        new THREE.MeshBasicMaterial({ color: 0x2fd35a, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+      hl.selRing.rotation.x = -Math.PI / 2; hl.selRing.visible = false; hl.selRing.renderOrder = 10; scene.add(hl.selRing);
       hl.hintArrow = new THREE.Mesh(new THREE.ConeGeometry(0.18,0.45,16), new THREE.MeshBasicMaterial({color:0x37d67a,depthTest:false,transparent:true,opacity:0.95}));
-      hl.hintArrow.visible=false; hl.hintArrow.renderOrder=5; scene.add(hl.hintArrow);
+      hl.hintArrow.visible=false; hl.hintArrow.renderOrder=11; scene.add(hl.hintArrow);
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.target.set(0, 0.2, 0.35);
       controls.enableDamping = true; controls.dampingFactor = 0.08;
@@ -3769,7 +3782,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         G.selectedMoves.forEach(function(m){
           var p = sqToXZ(m.to);
           if (G.state.b[m.to] || m.epCap){ var r = hl.rings[ri++ % hl.rings.length]; r.position.set(p.x, 0.015, p.z); r.visible = true; }
-          else { var d = hl.dots[di++ % hl.dots.length]; d.position.set(p.x, 0.015, p.z); d.visible = true; }
+          if (!G.state.b[m.to]){ var d = hl.dots[di++ % hl.dots.length]; d.position.set(p.x, 0.015, p.z); d.visible = true; } /* dot62: en passant target (empty square) gets a dot too, not only a ring */
         });
       }
     }
@@ -3792,7 +3805,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         grp.userData = { sq: sq, type: p.t, color: p.c, pid: p.id };
         if (grp.hitProxy){ grp.hitProxy.userData.sq = sq; grp.hitProxy.userData.pid = p.id; }
         grp.rotation.set(0, p.c === "w" ? Math.PI : 0, 0);
-        if (instant){ var pp = sqToXZ(sq); grp.position.set(pp.x, 0, pp.z); grp.rotation.x = 0; grp.rotation.z = 0; grp.scale.set(0.86,0.86,0.86); grp.visible = true;
+        if (instant){ var pp = sqToXZ(sq); grp.position.set(pp.x, 0, pp.z); grp.rotation.x = 0; grp.rotation.z = 0; grp.scale.set(0.78,0.78,0.78); grp.visible = true;
           if (grp.limbs) resetWalk(grp);
           if (grp.crownObj){ grp.crownObj.position.set(0, 0, 0); grp.crownObj.rotation.set(0, 0, 0); }
         }
@@ -3863,7 +3876,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       syncPauseUI(); /* a restored game is never paused — drop a pause screen left over from the old game */
       if (musicOn && AC) startMusic(); /* music was stopped by a pause: restart it for the restored game */
       G.mode = d.mode || "pvai"; G.humanSide = d.humanSide || "w";
-      G.difficulty = d.difficulty || 2; G.depthSel = d.depthSel || 0; G.level = d.level || 1;
+      G.difficulty = d.difficulty || 2; G.depthSel = d.depthSel || 0; try{var _sd=JSON.parse(localStorage.getItem("bc3d_settings_v1")||"null"); if(_sd&&_sd.diff)G.difficulty=parseInt(_sd.diff,10)||G.difficulty; if(_sd&&_sd.depth!==undefined)G.depthSel=parseInt(_sd.depth,10)||0;}catch(e){} /* dot62: saved Hard must not reload as Medium */ G.level = d.level || 1;
       if (G.mode === "tour"){ G.humanSide = "w"; G.level = clampTourLevel(G.level); }
       G.history = d.history.map(function(h){ return { san: h.san, move: { from: h.move.from, to: h.move.to, promo: h.move.promo || null }, color: h.color }; });
       G.histUci = G.history.map(function(h){ return uciOf(h.move); });
@@ -4503,10 +4516,13 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
            chiếu trận đánh: tốt/tượng/hậu/vua đi bộ tới gần nạn nhân, mã
            phi hết cỡ tới nơi, xe đi lên rồi bắn pháo vào nạn nhân. */
         function playVideoNow(){
-          playCapVideo(vurl, function(ok){
-            if (ok){ lastCapVideoEndAt = Date.now(); if (victim) victim.visible = false; stepOnto(); }
-            else fight3D();
-          }, function(hasAudio){ if (!hasAudio) playCaptureSound(atk, vic, isKnight); });
+          /* dot62: clip plays in the corner WITHOUT locking the game —
+             the move completes now, buttons stay usable, Skip still works.
+             A failed clip just closes (no second fight on a finished move). */
+          playCapVideo(vurl, function(ok){ lastCapVideoEndAt = Date.now(); },
+            function(hasAudio){ if (!hasAudio) playCaptureSound(atk, vic, isKnight); });
+          if (victim) victim.visible = false;
+          stepOnto();
         }
         if (isKnight){
           moveAudio("n", 0.55);
@@ -5074,10 +5090,14 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
        upper body lands on the empty square behind it (đợt 17b body tap). */
     function resolveTapSquare(firstSquare, firstProxy){
       if (!firstSquare && !firstProxy) return -1;
+      if (!firstProxy) return firstSquare.sq;
       if (!firstSquare) return firstProxy.sq;
-      var sqHasPiece = !!(G && G.state && G.state.b[firstSquare.sq]);
+      /* dot62: tapping/dragging a tall piece BODY means that piece square,
+         even when the ray continues to a neighbouring square behind it.
+         Only exception: the selected piece body covering its own legal
+         destination square — then the destination wins. */
       var isDest = !!(G && G.selected >= 0 && G.selectedMoves.some(function(m){ return m.to === firstSquare.sq; }));
-      if (sqHasPiece || isDest || !firstProxy) return firstSquare.sq;
+      if (isDest && firstProxy.sq === G.selected) return firstSquare.sq;
       return firstProxy.sq;
     }
     /* raycast one pointer event and return the square it means (or -1).
@@ -5328,6 +5348,10 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       clearHL();
       if (idx > 0){ var lm = G.history[idx - 1].move; setHL(lm.from, 0xffc94d, 0.42); setHL(lm.to, 0xffc94d, 0.5); }
       el("revLabel").textContent = T("reviewWord") + ": " + idx + " " + T("ofWord") + " " + G.history.length + " — " + T("turnOf") + ": " + (st.turn==="w"?T("white"):T("black"));
+      /* dot62: STATUS/turn chip follow the replayed position, not live game */
+      el("statusMain").innerHTML = "<span class=\"big\">" + T("turnOf") + ": " + (st.turn==="w"?T("white"):T("black")) + "</span>";
+      el("turnTxt").textContent = T("turnOf") + ": " + (st.turn==="w"?T("white"):T("black"));
+      el("turnDot").className = "dot " + st.turn;
       updateMoveList();
     }
     /* ------- undo ------- */
@@ -5395,18 +5419,8 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     function hideModal(){ el("modalOverlay").classList.remove("open"); modalCb = null; }
     function doResign(){
       if (!G || G.over || G.busy) return;
-      var side = G.state.turn;
-      if (G.mode === "pvp"){
-        showModal(T("resignTitle"), side === "w" ? T("resignAskW") : T("resignAskB"), T("accept"), function(yes){
-          if (yes) finishGame({ type: "resign", winner: opp(side) });
-        });
-      } else if (G.mode === "aivai"){
-        finishGame({ type: "resign", winner: opp(side) });
-      } else {
-        showModal(T("resignTitle"), T("resignConfirm"), T("accept"), function(yes){
-          if (yes) finishGame({ type: "resign", winner: opp(G.humanSide) });
-        });
-      }
+      /* dot62: resigning loses at once — no Accept/Decline modal */
+      finishGame({ type: "resign", winner: opp(G.state.turn) });
     }
     function doDrawOffer(){
       if (!G || G.over || G.busy) return;
@@ -5493,6 +5507,10 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     }
     function updateUI(){
       if (!G) return;
+      /* dot62: no AI in 2-player mode — hide difficulty/depth there */
+      var _dw = el("diffWrap"), _pw = el("depthWrap");
+      if (_dw) _dw.style.display = G.mode === "pvp" ? "none" : "";
+      if (_pw) _pw.style.display = G.mode === "pvp" ? "none" : "";
       refreshHighlights();
       var turnName = G.state.turn === "w" ? T("white") : T("black");
       el("turnDot").className = "dot " + G.state.turn;
@@ -5760,7 +5778,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
     }
     /* ---------- đợt 55 — Hàng 1: thông báo nước đi hay / xuất sắc + điểm ---------- */
     function scoreText(){ /* dot60: recomputed from current state in updateAnnounceRow */
-      if (!G || !G.state) return "0.0";
+      if (!G || !G.state || !G.history.length) return "0.0"; /* dot62: fresh board scores 0.0 */
       var ev = evaluate(G.state); /* centipawns, + = White better */
       var v = (Math.abs(ev) / 100).toFixed(1);
       if (ev > 0) return T("white") + " +" + v;
@@ -5935,6 +5953,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       viewSide = G.mode === "pvai" || G.mode === "tour" ? G.humanSide : "w";
       if (camera){ camera.position.set(0, 11.2, viewSide === "w" ? 12.6 : -12.6); if (controls) controls.target.set(0, 0.2, viewSide === "w" ? 0.35 : -0.35); }
       sfx("start");
+      G.lastQualityText = ""; updateAnnounceRow(); /* dot62: score/announce reset with the new game */
       refreshHighlights(); updateUI();
       if (G.mode === "aivai"){ G.watching = true; afterMove(); }
       else if (aiControls(G.state.turn)) afterMove();
@@ -5959,6 +5978,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         el("levelSel").value = String(G.tour.pending);
       }
       try{var _st=JSON.parse(localStorage.getItem("bc3d_settings_v1")||"null"); if(_st){if(_st.mode)el("modeSel").value=_st.mode; if(_st.side)el("sideSel").value=_st.side; if(_st.diff)el("diffSel").value=_st.diff; if(_st.depth)el("depthSel").value=_st.depth; if(_st.lang)LANG=_st.lang; if(typeof _st.music==="boolean")musicOn=_st.music; if(typeof _st.sfx==="boolean")sfxOn=_st.sfx;}}catch(e){}
+      G.difficulty = parseInt(el("diffSel").value, 10) || 2; G.depthSel = parseInt(el("depthSel").value, 10) || 0;
       applyLang();
       refreshHighlights(); updateUI();
       el("langVi").addEventListener("click", function(){ LANG = "vi"; applyLang(); });
@@ -6024,12 +6044,18 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       ["modeSel","sideSel","diffSel","depthSel","levelSel"].forEach(function(id){
         el(id).addEventListener("change", function(){
           try{localStorage.setItem("bc3d_settings_v1",JSON.stringify({mode:el("modeSel").value,side:el("sideSel").value,diff:el("diffSel").value,depth:el("depthSel").value,level:el("levelSel").value,lang:LANG,music:musicOn,sfx:sfxOn}));}catch(e){}
+          if (id === "diffSel") G.difficulty = parseInt(el("diffSel").value, 10) || 2; /* dot62: apply + persist at once */
+          if (id === "depthSel") G.depthSel = parseInt(el("depthSel").value, 10) || 0;
           if (id === "modeSel" || id === "sideSel" || id === "levelSel"){
             if (G.history.length && !G.over && !window.confirm(T("confirmReset"))) return;
             startNewGame(); /* startNewGame sets viewSide from humanSide: Black at bottom */
           }
         });
       });
+      /* dot62: app is still in closed testing, so the public Play page
+         404s from the web build — hide Rate there; in the installed app
+         (file:/localhost) it opens the correct listing. */
+      if (/github\.io$/.test(location.hostname)) el("rateBtn").style.display = "none";
       el("rateBtn").addEventListener("click",function(){window.open("https://play.google.com/store/apps/details?id=com.dannyphu.battlechess3d","_blank");});
       el("shareBtn").addEventListener("click",function(){var u=location.href; if(navigator.share) navigator.share({title:"Battle Chess 3D",url:u}); else if(navigator.clipboard){navigator.clipboard.writeText(u); showBanner("Link copied / Đã sao chép link",1800);}});
       el("capSkipBtn").addEventListener("click",function(ev){ev.stopPropagation(); var w=el("capVideoWrap"); if(w) w.click();});
