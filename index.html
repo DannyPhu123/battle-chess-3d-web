@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v2.1</title><!-- dot65: old game + Skip button (Dien 13/12), keep #22 AI plays for me -->
+    <title>Battle Chess 3D v2.2</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -42,7 +42,9 @@
       #capVideo{ width:100%; height:100%; object-fit:contain; background:#000; }
       #capVideoHint{ position:absolute; bottom:10px; left:0; right:0; z-index:41; text-align:center; color:rgba(255,255,255,.75); font-size:13px; pointer-events:none; }
       /* dot65: visible Skip button while the capture animation plays */
-      #capSkipBtn{ position:absolute; top:10px; right:10px; z-index:42; background:rgba(10,12,17,.85); color:#f2cd7e; border:1px solid #8a6a2a; border-radius:999px; padding:8px 16px; font-size:14px; font-weight:700; cursor:pointer; }
+      #capSkipBtn{ position:absolute; top:10px; right:10px; z-index:42; }
+      #capSkipBtn[hidden]{ display:none; }
+      #capSkipBtn{ background:rgba(10,12,17,.85); color:#f2cd7e; border:1px solid #8a6a2a; border-radius:999px; padding:8px 16px; font-size:14px; font-weight:700; cursor:pointer; }
       /* enlarged play: native fullscreen */
       #stage:fullscreen{ aspect-ratio:auto; max-height:none; width:100%; height:100%; border-radius:0; }
       body.noscroll{ overflow:hidden; }
@@ -335,7 +337,8 @@
             <div id="banner"></div>
             <div id="turnChip"><span class="dot w" id="turnDot"></span><span id="turnTxt"></span></div>
             <div id="bigAlert"></div>
-            <div id="capVideoWrap" hidden><video id="capVideo" playsinline webkit-playsinline muted preload="auto"></video><button id="capSkipBtn" type="button">Bỏ qua / Skip ✕</button><div id="capVideoHint">Phát trọn 8 giây rồi tự thoát — chạm để thoát sớm • Tap to exit early</div></div>
+            <div id="capVideoWrap" hidden><video id="capVideo" playsinline webkit-playsinline muted preload="auto"></video><div id="capVideoHint">Phát trọn 8 giây rồi tự thoát — chạm để thoát sớm • Tap to exit early</div></div>
+            <button id="capSkipBtn" type="button" hidden>Bỏ qua / Skip ✕</button>
             <button id="menuBtn" type="button">☰ <span data-i="menu">Thực đơn</span></button>
             <div id="errBox"></div>
 
@@ -549,7 +552,7 @@
         replay:"▶ Phát Lại", resign:"Xin thua", draw:"Xin hòa", live:"Về ván đấu",
         menu:"Thực đơn", viewSound:"Hiển thị & âm thanh",
         aiPlay:"🤖 AI chơi thay", aiPlayOn:"🤖 AI đang chơi thay ✓", aiPlayFor:"AI chơi thay",
-        stripCredits:"Battle Chess 3D v2.1 © Phú Trần Diên",
+        stripCredits:"Battle Chess 3D v2.2 © Phú Trần Diên",
         announce:"Thông báo", announceIdle:"Chưa có nước đi hay.", scoreLbl:"Điểm", captured:"Quân đã ăn", goodMove:"Nước đi hay!", greatMove:"Nước đi xuất sắc!",
         white:"Trắng", black:"Đen", turnOf:"Lượt của", thinking:"AI đang nghĩ…",
         check:"CHIẾU TƯỚNG!", checkmate:"CHIẾU BÍ!", castle:"NHẬP THÀNH!", stalemate:"Hết nước đi — Hòa!",
@@ -603,7 +606,7 @@
         replay:"▶ Replay", resign:"Resign", draw:"Offer draw", live:"Back to game",
         menu:"Menu", viewSound:"View & sound",
         aiPlay:"🤖 AI plays for me", aiPlayOn:"🤖 AI is playing ✓", aiPlayFor:"AI playing",
-        stripCredits:"Battle Chess 3D v2.1 © Tran Dien Phu",
+        stripCredits:"Battle Chess 3D v2.2 © Tran Dien Phu",
         announce:"Announcements", announceIdle:"No great move yet.", scoreLbl:"Score", captured:"Captured pieces", goodMove:"Good move!", greatMove:"Excellent move!",
         white:"White", black:"Black", turnOf:"Turn", thinking:"AI is thinking…",
         check:"CHECK!", checkmate:"CHECKMATE!", castle:"CASTLING!", stalemate:"Stalemate — Draw!",
@@ -802,9 +805,39 @@
     var lastCapVideoEndAt = 0;
     function shouldSkipCapVideo(){ return (Date.now() - lastCapVideoEndAt) < 2000; }
     var capVideoCtl = null; /* đợt 44: pause/resume hooks of the clip now playing/loading */
+    /* dot66: warm the HTTP cache for the capture clips a move list may
+       need, so the clip starts at once instead of freezing the board for
+       a few seconds while it downloads (Dien iPhone 13/12). The .mp4 twin
+       of each .vdat clip is what the web build plays directly. */
+    var capPreloadEls = {};
+    function capMp4Url(url){ return url.replace(/\.vdat$/, ".mp4"); }
+    function preloadCapClip(url){
+      if (!url || location.protocol === "file:") return;
+      var mp4 = capMp4Url(url);
+      if (capPreloadEls[mp4]) return;
+      var keys = Object.keys(capPreloadEls);
+      if (keys.length >= 8){ var old = capPreloadEls[keys[0]]; delete capPreloadEls[keys[0]]; try { old.removeAttribute("src"); old.load(); } catch(e){} }
+      var v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.preload = "auto";
+      v.src = mp4;
+      capPreloadEls[mp4] = v;
+    }
+    function preloadCapClipsFor(moves){
+      if (!capAnimOn || !G || !moves) return;
+      var st = G.state;
+      for (var i = 0; i < moves.length; i++){
+        var m = moves[i], mover = st.b[m.from];
+        var vic = m.epCap ? st.b[(m.from & 56) + (m.to & 7)] : st.b[m.to];
+        if (mover && vic && vic.c !== mover.c) preloadCapClip(capVideoUrl(mover.c, mover.t, vic.t));
+        if (m.promo && mover) preloadCapClip(promoVideoUrl(mover.c, m.promo));
+      }
+    }
     function playCapVideo(url, done, onAudio){
-      var wrap = el("capVideoWrap"), vid = el("capVideo");
+      var wrap = el("capVideoWrap"), vid = el("capVideo"), skipBtn = el("capSkipBtn");
       if (!wrap || !vid){ if (done) done(false); return; }
+      /* dot66: Skip is tappable from the first moment, even while the
+         clip is still loading (it used to sit inside the hidden overlay) */
+      if (skipBtn) skipBtn.hidden = false;
       var finished = false;
       var capStarted = false;
       var playStart = 0;
@@ -832,8 +865,10 @@
         if (loadTimer){ clearTimeout(loadTimer); loadTimer = null; }
         if (hardTimer){ clearTimeout(hardTimer); hardTimer = null; }
         vid.ontimeupdate = null; vid.onloadedmetadata = null; vid.onplaying = null;
+        vid.onended = null; vid.onerror = null; wrap.onclick = null;
         try { vid.pause(); } catch(e){}
         wrap.hidden = true;
+        if (skipBtn) skipBtn.hidden = true;
         vid.removeAttribute("src"); try { vid.load(); } catch(e){}
         if (blobUrl){ try { URL.revokeObjectURL(blobUrl); } catch(e){} blobUrl = null; }
         if (done) done(ok);
@@ -916,7 +951,11 @@
         }
       };
       vid.onended = function(){ finish(true); };
-      vid.onerror = function(){ finish(false); };
+      var triedVdatFallback = false;
+      vid.onerror = function(){
+        if (!triedVdatFallback && location.protocol !== "file:"){ triedVdatFallback = true; loadVdatBlob(); return; }
+        finish(false);
+      };
       wrap.onclick = function(){ finish(true); };
       /* hard reset first: drop any stale resource/position from the previous
          clip — on desktop Chrome the element otherwise reuses cached state
@@ -935,7 +974,38 @@
          với MIME video/mp4 tường minh — trình duyệt phát bình thường bất
          kể đuôi file. Nếu fetch lỗi thì rớt về hoạt ảnh 3D như cũ. */
       vid.muted = true; /* the clip has no audio track at all; muted is a safety */
-      if (location.protocol === "file:"){
+      function loadVdatBlob(){
+        fetch(url).then(function(res){
+          if (finished) return null;
+          if (!res.ok) throw new Error("clip fetch " + res.status);
+          return res.arrayBuffer();
+        }).then(function(buf){
+          if (finished || !buf) return;
+          try {
+            blobUrl = URL.createObjectURL(new Blob([buf], {type: "video/mp4"}));
+          } catch(e){ finish(false); return; }
+          played = false;
+          vid.src = blobUrl;
+          try { vid.load(); } catch(e){}
+          if (loadTimer){ clearTimeout(loadTimer); loadTimer = null; }
+          loadTimerStart = Date.now();
+          loadTimer = setTimeout(function(){ if (!finished) finish(false); }, 8000);
+        }).catch(function(){ if (!finished) finish(false); });
+      }
+      if (location.protocol !== "file:"){
+        /* dot66: play the .mp4 twin directly. The .vdat file is the same
+           mp4 bytes, but Pages serves it as application/octet-stream and
+           the old fetch->blob route stalls / never plays on iOS Safari
+           (Dien 13/12: board froze a few seconds, no animation). Direct
+           .mp4 streams with the right MIME and starts at once; the
+           .vdat blob path above remains as an error fallback, and the
+           Android app (only .vdat assets) falls back to it too. */
+        vid.src = capMp4Url(url);
+        try { vid.load(); } catch(e){}
+        if (loadTimer){ clearTimeout(loadTimer); loadTimer = null; }
+        loadTimerStart = Date.now();
+        loadTimer = setTimeout(function(){ if (!finished) finish(false); }, 8000);
+      } else if (location.protocol === "file:"){
         /* TV webOS (file://): fetch KHÔNG chạy được trên file local nên clip
            không bao giờ tải được — gán thẳng src, trình duyệt tự nhận diện
            nội dung mp4 bất kể đuôi .vdat; lỗi thì vid.onerror rớt về hoạt
@@ -945,7 +1015,7 @@
         if (loadTimer){ clearTimeout(loadTimer); loadTimer = null; }
         loadTimerStart = Date.now();
         loadTimer = setTimeout(function(){ if (!finished) finish(false); }, 8000);
-      } else fetch(url).then(function(res){
+      } else if (false) fetch(url).then(function(res){
         if (finished) return null;
         if (!res.ok) throw new Error("clip fetch " + res.status);
         return res.arrayBuffer();
@@ -967,6 +1037,7 @@
          kept as remaining time, so a clip paused at 3s still has 5s left
          when it resumes — it never overruns and never restarts. */
       capVideoCtl = {
+        skip: function(){ finish(true); },
         pause: function(){
           if (finished) return;
           /* đợt 46: freeze the hard deadline too, keeping what is left */
@@ -4884,6 +4955,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       if (G.over) return;
       if (G.review >= 0) return;
       if (aiControls(G.state.turn)){
+        preloadCapClipsFor(legalMoves(G.state, G.state.turn));
         var gen = ++G.moveGen;
         G.busy = true; updateUI();
         setTimeout(function(){
@@ -5164,6 +5236,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         if (G.selected !== dragArm.sq){
           G.selected = dragArm.sq;
           G.selectedMoves = currentLegal().filter(function(m){ return m.from === dragArm.sq; });
+          preloadCapClipsFor(G.selectedMoves);
           refreshHighlights();
         }
       }
@@ -5242,6 +5315,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         if (G.autoPlay) setAutoPlay(false);
         G.selected = sq;
         G.selectedMoves = currentLegal().filter(function(m){ return m.from === sq; });
+        preloadCapClipsFor(G.selectedMoves);
         sfx("select");
       } else {
         if (G.selected >= 0){ sfx("illegal"); }
@@ -5926,7 +6000,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       el("menuBtn").addEventListener("click", function(){ toggleMenu(); audioInit(); if (sfxOn) sfx("select"); });
       /* dot65: Skip button closes the capture animation at once; the game,
          paused while the clip plays, then continues (wrap click = finish) */
-      el("capSkipBtn").addEventListener("click", function(ev){ ev.stopPropagation(); var w = el("capVideoWrap"); if (w) w.click(); }); /* đợt 55: mở menu TRƯỚC rồi mới khởi tạo âm thanh — bấm không còn chậm (Diên 4/12) */
+      el("capSkipBtn").addEventListener("click", function(ev){ ev.stopPropagation(); if (capVideoCtl && capVideoCtl.skip) capVideoCtl.skip(); else { var w = el("capVideoWrap"); if (w) w.click(); } }); /* đợt 55: mở menu TRƯỚC rồi mới khởi tạo âm thanh — bấm không còn chậm (Diên 4/12) */
       el("menuCloseBtn").addEventListener("click", function(){ setMenu(false); });
       el("menuBackdrop").addEventListener("click", function(){ setMenu(false); });
       el("autoPlayBtn").addEventListener("click", function(){ audioInit(); setAutoPlay(!G.autoPlay); if (sfxOn) sfx("select"); });
