@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v2.8</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
+    <title>Battle Chess 3D v2.9</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -574,7 +574,7 @@
         replay:"▶ Phát Lại", resign:"Xin thua", draw:"Xin hòa", live:"Về ván đấu",
         menu:"Thực đơn", viewSound:"Hiển thị & âm thanh",
         aiPlay:"🤖 AI chơi thay", aiPlayOn:"🤖 AI đang chơi thay ✓", aiPlayFor:"AI chơi thay",
-        stripCredits:"Battle Chess 3D v2.8 © Phú Trần Diên",
+        stripCredits:"Battle Chess 3D v2.9 © Phú Trần Diên",
         announce:"Thông báo", announceIdle:"Chưa có nước đi hay.", scoreLbl:"Điểm", captured:"Quân đã ăn", goodMove:"Nước đi hay!", greatMove:"Nước đi xuất sắc!",
         white:"Trắng", black:"Đen", turnOf:"Lượt của", thinking:"AI đang nghĩ…",
         check:"CHIẾU TƯỚNG!", checkmate:"CHIẾU BÍ!", castle:"NHẬP THÀNH!", stalemate:"Hết nước đi — Hòa!",
@@ -628,7 +628,7 @@
         replay:"▶ Replay", resign:"Resign", draw:"Offer draw", live:"Back to game",
         menu:"Menu", viewSound:"View & sound",
         aiPlay:"🤖 AI plays for me", aiPlayOn:"🤖 AI is playing ✓", aiPlayFor:"AI playing",
-        stripCredits:"Battle Chess 3D v2.8 © Tran Dien Phu",
+        stripCredits:"Battle Chess 3D v2.9 © Tran Dien Phu",
         announce:"Announcements", announceIdle:"No great move yet.", scoreLbl:"Score", captured:"Captured pieces", goodMove:"Good move!", greatMove:"Excellent move!",
         white:"White", black:"Black", turnOf:"Turn", thinking:"AI is thinking…",
         check:"CHECK!", checkmate:"CHECKMATE!", castle:"CASTLING!", stalemate:"Stalemate — Draw!",
@@ -3756,7 +3756,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
          "vòng chọn sát chân quân cờ hay hơn là phía trên thân quân cờ").
          Inner 0.46 clears the widest foot (0.44), so the whole ring lies
          flat on the board just outside the foot. */
-      hl.dotMat = new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide }); /* dot72 */
+      hl.dotMat = new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }); /* dot74: depth-tested, no yellow hat on the pawn head in front; tint+frame carry the square */
       hl.capDotMat = new THREE.MeshBasicMaterial({ color: 0xff5040, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide }); /* dot72 */
       hl.selRing = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.55, 28),
         new THREE.MeshBasicMaterial({ color: 0x2fd35a, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }) /* dot73: depth-tested, no longer draws over rank-1 bodies in front of a selected pawn */);
@@ -5289,6 +5289,41 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         pointerV.y = 1 - sy * 2;
       }
     }
+    /* dot74: screen-space destination quad. The tinted square as SEEN
+       (projected corners, frame strip included) decides: any tap inside
+       that quad plays that move, even where the edge overlaps the pawn
+       image in front (c3 left edge over c2, e4 corners, d6 over d5).
+       Adjacent quads (e3/e4) share an edge; nearest centre breaks the
+       overlap so the bottom edge of e4 plays e4, never e3. Taps outside
+       every destination quad fall through to body/square picking, so
+       tapping another piece body still reselects it. */
+    function destQuadHit(){
+      if (!G || G.selected < 0 || !G.selectedMoves.length || !camera) return -1;
+      var best = -1, bestD = 1e9;
+      for (var qi = 0; qi < G.selectedMoves.length; qi++){
+        var to = G.selectedMoves[qi].to, c = sqToXZ(to), pts = [], inside = true, sign = 0;
+        [[-0.55, -0.55], [0.55, -0.55], [0.55, 0.55], [-0.55, 0.55]].forEach(function(o){
+          pts.push(new THREE.Vector3(c.x + o[0], 0.03, c.z + o[1]).project(camera));
+        });
+        for (var ei = 0; ei < 4; ei++){
+          var a = pts[ei], b = pts[(ei + 1) % 4];
+          var cr = (b.x - a.x) * (pointerV.y - a.y) - (b.y - a.y) * (pointerV.x - a.x);
+          if (Math.abs(cr) < 1e-9) continue;
+          var sg = cr > 0 ? 1 : -1;
+          if (!sign) sign = sg; else if (sg !== sign){ inside = false; break; }
+        }
+        if (!inside) continue;
+        var cv = new THREE.Vector3(c.x, 0.03, c.z).project(camera);
+        var dd = (pointerV.x - cv.x) * (pointerV.x - cv.x) + (pointerV.y - cv.y) * (pointerV.y - cv.y);
+        /* dot74: shared corner/edge ties (e4 bottom = e3 top, d6 right
+           = e6 left) go to the capture, else the farther destination */
+        var mv = G.selectedMoves[qi];
+        var far = Math.max(Math.abs((to & 7) - (G.selected & 7)), Math.abs((to >> 3) - (G.selected >> 3)));
+        dd *= ((G.state && G.state.b[to]) || mv.epCap) ? 0.82 : (1 - 0.08 * far);
+        if (dd < bestD){ bestD = dd; best = to; }
+      }
+      return best;
+    }
     function squareFromEvent(ev){
       if (!renderer || !camera || !raycaster) return -1;
       setPointerFromEvent(ev);
@@ -5336,18 +5371,22 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
          square behind and read Illegal; the d6 dot centre overlaps the d5
          pawn body on screen). Half-square snap radius in NDC. */
       if (G && G.selected >= 0 && G.selectedMoves.length){
-        /* dot73: tap ANYWHERE in the tinted destination square plays that
-           move. The tint edge (c3 behind the c2 pawn, d6 en passant) used
-           to resolve to the pawn proxy in front and say Illegal; only the
-           dot on the pawn hat worked. The board-plane point under the tap
-           decides: inside a destination square = that destination. */
+        /* dot74: projected tint quad first (edges/corners over the pawn
+           in front included), then board-plane point, nearest centre
+           wins so overlapping e3/e4 boxes never play the wrong rank. */
+        var quadHit = destQuadHit();
+        if (quadHit >= 0) return quadHit;
         var planePt = new THREE.Vector3();
         if (raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), planePt)){
+          var bestPlane = -1, bestPlaneD = 1e9;
           for (var di3 = 0; di3 < G.selectedMoves.length; di3++){
             var pp3 = sqToXZ(G.selectedMoves[di3].to);
-            if (Math.abs(planePt.x - pp3.x) <= 0.52 && Math.abs(planePt.z - pp3.z) <= 0.52)
-              return G.selectedMoves[di3].to;
+            var pdx = planePt.x - pp3.x, pdz = planePt.z - pp3.z;
+            if (Math.abs(pdx) <= 0.52 && Math.abs(pdz) <= 0.52 && pdx * pdx + pdz * pdz < bestPlaneD){
+              bestPlaneD = pdx * pdx + pdz * pdz; bestPlane = G.selectedMoves[di3].to;
+            }
           }
+          if (bestPlane >= 0) return bestPlane;
         }
         var bestDest = -1, bestDestD = 0.0081; /* dot72: 0.09 NDC, tap on tint/dot plays that move */
         for (var di2 = 0; di2 < G.selectedMoves.length; di2++){
@@ -5458,7 +5497,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
         if (!dragVec) dragVec = new THREE.Vector3();
         setPointerFromEvent(ev);
         raycaster.setFromCamera(pointerV, camera);
-        if (raycaster.ray.intersectPlane(dragPlane, dragVec)){
+        var quadDrop = destQuadHit(); /* dot74: drop edge = that square */
+        if (quadDrop >= 0) cands = dragMoveFor(arm.sq, quadDrop);
+        else if (raycaster.ray.intersectPlane(dragPlane, dragVec)){
           cands = dragMoveFor(arm.sq, xzToSq(dragVec.x, dragVec.z));
         }
       }
