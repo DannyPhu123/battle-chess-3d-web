@@ -895,10 +895,20 @@
            the game's own per-piece capture sound over it (Diên 28/11:
            "Âm thanh thì đổi thành âm chính thức game" — the game sound
            IS the official sound now). */
+        vid.muted = true; vid.defaultMuted = true;
+        vid.setAttribute("playsinline", ""); vid.setAttribute("webkit-playsinline", "");
         var p = null;
         try { p = vid.play(); } catch(e){ p = null; }
         if (p && p.then){
-          p.then(function(){ reportAudio(false); }).catch(function(){ finish(false); });
+          p.then(function(){ reportAudio(false); }).catch(function(){
+            /* dot66: autoplay blocked (some phones) — retry muted+inline
+               once before giving up to the 3D fight; Skip is already up */
+            vid.muted = true;
+            var p2 = null; try { p2 = vid.play(); } catch(e){}
+            if (p2 && p2.then) p2.then(function(){ reportAudio(false); }).catch(function(){ finish(false); });
+            else if (p2) reportAudio(false);
+            else finish(false);
+          });
         } else if (p){
           reportAudio(false);
         }
