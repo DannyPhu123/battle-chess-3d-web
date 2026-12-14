@@ -5444,6 +5444,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
           }
           if (pc && (pc.t === "p" || pc.t === "n" || pc.t === "r")){
             var hs = headScore85(pc, pp);
+            /* dot86: tap inside the plume silhouette prefers the pawn
+               over the rank-8 head behind it (e7/f7/g7/h7) */
+            if (pc.t === "p" && hs[1] < hs[2]) hs[0] *= 0.5;
             if (hs[0] < dd) dd = hs[0];
           }
           if (dd < bestD){ bestD = dd; firstProxy = proxyHits[pi]; }
