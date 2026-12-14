@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v3.7</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
+    <title>Battle Chess 3D v3.8</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -575,7 +575,7 @@
         replay:"▶ Phát Lại", resign:"Xin thua", draw:"Xin hòa", live:"Về ván đấu",
         menu:"Thực đơn", viewSound:"Hiển thị & âm thanh",
         aiPlay:"🤖 AI chơi thay", aiPlayOn:"🤖 AI đang chơi thay ✓", aiPlayFor:"AI chơi thay",
-        stripCredits:"Battle Chess 3D v3.7 © Phú Trần Diên",
+        stripCredits:"Battle Chess 3D v3.8 © Phú Trần Diên",
         announce:"Thông báo", announceIdle:"Chưa có nước đi hay.", scoreLbl:"Điểm", captured:"Quân đã ăn", goodMove:"Nước đi hay!", greatMove:"Nước đi xuất sắc!",
         white:"Trắng", black:"Đen", turnOf:"Lượt của", thinking:"AI đang nghĩ…",
         check:"CHIẾU TƯỚNG!", checkmate:"CHIẾU BÍ!", castle:"NHẬP THÀNH!", stalemate:"Hết nước đi — Hòa!",
@@ -629,7 +629,7 @@
         replay:"▶ Replay", resign:"Resign", draw:"Offer draw", live:"Back to game",
         menu:"Menu", viewSound:"View & sound",
         aiPlay:"🤖 AI plays for me", aiPlayOn:"🤖 AI is playing ✓", aiPlayFor:"AI playing",
-        stripCredits:"Battle Chess 3D v3.7 © Tran Dien Phu",
+        stripCredits:"Battle Chess 3D v3.8 © Tran Dien Phu",
         announce:"Announcements", announceIdle:"No great move yet.", scoreLbl:"Score", captured:"Captured pieces", goodMove:"Good move!", greatMove:"Excellent move!",
         white:"White", black:"Black", turnOf:"Turn", thinking:"AI is thinking…",
         check:"CHECK!", checkmate:"CHECKMATE!", castle:"CASTLING!", stalemate:"Stalemate — Draw!",
@@ -5386,6 +5386,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
           tt = Math.max(0, Math.min(1, tt));
           var dx = (pointerV.x - (va.x + abx * tt)) * asp80, dy = pointerV.y - (va.y + aby * tt);
           var dd = dx * dx + dy * dy;
+          var rad83 = pc ? ({ p: 0.02, n: 0.02, b: 0.028, r: 0.028, q: 0.028, k: 0.028 }[pc.t] || 0.02) : 0.02; /* dot83 body radius */
+          var cap83 = Math.max(0, Math.sqrt(dd) - rad83);
+          dd = cap83 * cap83 + dd * 0.003; /* dot83 capsule axis score + tie-break */
           /* dot77/78: plume / horse-head segment — d7/e7 plume picked
              d8 queen / e8 king, g1 horse head picked f2 pawn, on the
              vertical axis. Upper segment only, extended past the tip;
@@ -5416,8 +5419,8 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
               if (dd2m < dd2) dd2 = dd2m;
             }
             if (pc.t === "p"){
-              if (dd2 < 0.0016 && pointerV.y <= vc.y - 0.012) dd2 = Math.max(dd2 - 0.0005, dd2 * 0.01); /* dot82 narrower plume priority, gate below tip */
-            } else if (dd2 < 0.0016){ dd2 = Math.max(dd2 - 0.0005, dd2 * 0.01); } /* dot82 knight-head priority, same margin */
+              dd2 = (dd2 < 0.0004 && pointerV.y <= vc.y - 0.004) ? dd2 * 0.15 : dd2; /* dot83 multiplicative plume score, narrow band */
+            } else { dd2 = dd2 < 0.0004 ? dd2 * 0.15 : dd2; } /* dot83 knight-head score */
             if (dd2 < dd) dd = dd2;
           }
           if (dd < bestD){ bestD = dd; firstProxy = proxyHits[pi]; }
@@ -5455,9 +5458,9 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
               if (q79m < q79) q79 = q79m;
             }
             var eff79 = pc79.t === "p"
-              ? ((q79 < 0.0016 && pointerV.y <= b79.y - 0.012) ? Math.max(q79 - 0.0005, q79 * 0.01) : q79) /* dot82 */
-              : (q79 < 0.0016 ? Math.max(q79 - 0.0005, q79 * 0.01) : q79); /* dot82 */
-            if (eff79 < bestD && q79 < 0.0016){
+              ? ((q79 < 0.0004 && pointerV.y <= b79.y - 0.004) ? q79 * 0.15 : q79) /* dot83 */
+              : (q79 < 0.0004 ? q79 * 0.15 : q79); /* dot83 */
+            if (eff79 < bestD && q79 < 0.0004){
               bestD = eff79; firstProxy = { sq: sq79, pid: pc79.id };
             }
           }
