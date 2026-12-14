@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Battle Chess 3D v4.1</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
+    <title>Battle Chess 3D v4.2</title><!-- dot66: capture clip plays on iPhone (mp4 direct), Skip from load start, keep #22 -->
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -575,7 +575,7 @@
         replay:"▶ Phát Lại", resign:"Xin thua", draw:"Xin hòa", live:"Về ván đấu",
         menu:"Thực đơn", viewSound:"Hiển thị & âm thanh",
         aiPlay:"🤖 AI chơi thay", aiPlayOn:"🤖 AI đang chơi thay ✓", aiPlayFor:"AI chơi thay",
-        stripCredits:"Battle Chess 3D v4.1 © Phú Trần Diên",
+        stripCredits:"Battle Chess 3D v4.2 © Phú Trần Diên",
         announce:"Thông báo", announceIdle:"Chưa có nước đi hay.", scoreLbl:"Điểm", captured:"Quân đã ăn", goodMove:"Nước đi hay!", greatMove:"Nước đi xuất sắc!",
         white:"Trắng", black:"Đen", turnOf:"Lượt của", thinking:"AI đang nghĩ…",
         check:"CHIẾU TƯỚNG!", checkmate:"CHIẾU BÍ!", castle:"NHẬP THÀNH!", stalemate:"Hết nước đi — Hòa!",
@@ -629,7 +629,7 @@
         replay:"▶ Replay", resign:"Resign", draw:"Offer draw", live:"Back to game",
         menu:"Menu", viewSound:"View & sound",
         aiPlay:"🤖 AI plays for me", aiPlayOn:"🤖 AI is playing ✓", aiPlayFor:"AI playing",
-        stripCredits:"Battle Chess 3D v4.1 © Tran Dien Phu",
+        stripCredits:"Battle Chess 3D v4.2 © Tran Dien Phu",
         announce:"Announcements", announceIdle:"No great move yet.", scoreLbl:"Score", captured:"Captured pieces", goodMove:"Good move!", greatMove:"Excellent move!",
         white:"White", black:"Black", turnOf:"Turn", thinking:"AI is thinking…",
         check:"CHECK!", checkmate:"CHECKMATE!", castle:"CASTLING!", stalemate:"Stalemate — Draw!",
@@ -881,7 +881,7 @@
       var hardRemain = 9000;
       var pausedTotal = 0, pauseStart = 0;
       var hardTimer = setTimeout(function(){ if (!finished) finish(false); }, 9000);
-      function finish(ok){
+      function finish(ok, silent){ /* dot87 */
         if (finished) return; finished = true;
         capVideoCtl = null;
         if (capVideoTimer){ clearTimeout(capVideoTimer); capVideoTimer = null; }
@@ -894,7 +894,7 @@
         if (skipBtn) skipBtn.hidden = true;
         vid.removeAttribute("src"); try { vid.load(); } catch(e){}
         if (blobUrl){ try { URL.revokeObjectURL(blobUrl); } catch(e){} blobUrl = null; }
-        if (done) done(ok);
+        if (done && !silent) done(ok); /* dot87: cancelled clip must not continue the old game */
       }
       /* one file = one clip (đợt 42): the file IS the 8-second scene, so the
          clip starts at second 0 and ends at second 8 — there is no fragment
@@ -1071,6 +1071,7 @@
          when it resumes — it never overruns and never restarts. */
       capVideoCtl = {
         skip: function(){ finish(true); },
+        cancel: function(){ finish(true, true); }, /* dot87 */
         pause: function(){
           if (finished) return;
           /* đợt 46: freeze the hard deadline too, keeping what is left */
@@ -1109,6 +1110,19 @@
           loadTimer = setTimeout(function(){ if (!finished) finish(false); }, pausedRemain);
         }
       };
+    }
+    /* dot87: drop any capture clip / 3D-fight tween from the old game
+       before a new/resumed game replaces the board — no stale overlay,
+       no stale done() running on the new game */
+    function cancelCapAnimation(){
+      if (capVideoCtl && capVideoCtl.cancel) capVideoCtl.cancel();
+      capVideoCtl = null;
+      var w87 = el("capVideoWrap"), b87 = el("capSkipBtn"), v87 = el("capVideo");
+      if (w87) w87.hidden = true;
+      if (b87) b87.hidden = true;
+      if (v87){ try { v87.pause(); } catch(e){} v87.removeAttribute("src"); try { v87.load(); } catch(e){} }
+      if (typeof tweens !== "undefined") tweens.length = 0;
+      camAnim = null; savedView = null;
     }
     function audioInit(){
       if (AC) { if (AC.state === "suspended") AC.resume(); return; }
@@ -4039,6 +4053,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       setMenu(false); /* a resumed game is played on the board, not under the drawer */
       var d = loadSavedGame();
       if (!d) return false;
+      cancelCapAnimation(); /* dot87 */
       stopWatch();
       var oldTour = G ? G.tour : loadTour();
       G = newGameState();
@@ -5414,6 +5429,11 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
             best = segScore85(pp.x, 1.10, pp.z + sg * 0.02, pp.x, 1.66, pp.z + sg * 0.20, 0.095 /* dot86 */);
             var s2 = segScore85(pp.x, 1.15, pp.z + sg * 0.05, pp.x, 1.48, pp.z + sg * 0.31, 0.08 /* dot86 */);
             if (s2[0] < best[0]) best = s2;
+            /* dot87: plume TIP segments — inside the tip, prefer pawn */
+            var s8 = segScore85(pp.x, 1.38, pp.z + sg * 0.11, pp.x, 1.70, pp.z + sg * 0.22, 0.095);
+            if (s8[1] < s8[2]){ s8[0] *= 0.08; if (s8[0] < best[0]) best = s8; }
+            var s9 = segScore85(pp.x, 1.32, pp.z + sg * 0.18, pp.x, 1.50, pp.z + sg * 0.34, 0.08);
+            if (s9[1] < s9[2]){ s9[0] *= 0.08; if (s9[0] < best[0]) best = s9; }
           } else if (pc.t === "n") {
             best = segScore85(pp.x, 0.55, pp.z + sg * 0.18, pp.x, 1.02, pp.z + sg * 0.62, 0.09);
             var s3 = segScore85(pp.x, 1.02, pp.z + sg * 0.55, pp.x, 0.90, pp.z + sg * 0.65, 0.09);
@@ -5442,6 +5462,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
             var sc = segScore85(pp.x, segs[si][0], pp.z, pp.x, segs[si][1], pp.z, segs[si][2]);
             if (sc[0] < dd) dd = sc[0];
           }
+          if (pc && pc.t === "p") dd *= 0.85; /* dot87 pawn body */
           if (pc && (pc.t === "p" || pc.t === "n" || pc.t === "r")){
             var hs = headScore85(pc, pp);
             /* dot86: tap inside the plume silhouette prefers the pawn
@@ -5462,6 +5483,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
               if (proxyHits[pj].sq === sq79){ seen79 = true; break; }
             if (seen79) continue;
             var hs79 = headScore85(pc79, sqToXZ(sq79));
+            if (pc79.t === "p" && hs79[1] < hs79[2]) hs79[0] *= 0.5; /* dot87 */
             if (hs79[0] < bestD && hs79[1] < hs79[2] + 0.02 /* dot86 */){
               bestD = hs79[0]; firstProxy = { sq: sq79, pid: pc79.id };
             }
@@ -6362,6 +6384,7 @@ var MODELGAMES=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b
       camAnim = { t: 0, dur: 0.9, orbit: { cx: tx, cz: tz, r: r, y: camera.position.y, a0: a0, a1: a0 + Math.PI } };
     }
     function startNewGame(){
+      cancelCapAnimation(); /* dot87: mode/new during capture anim */
       setMenu(false); /* a new game is played on the board, not under the drawer */
       var oldTour = G ? G.tour : loadTour();
       stopWatch();
